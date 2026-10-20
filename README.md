@@ -11,22 +11,22 @@ Temporizador de entrenamiento en Flutter: series, repeticiones y descansos en un
 - Hay dos tipos de descanso: **entre series** y **entre ejercicios**.
 - Menú lateral e **Inicio** disponibles en cualquier pantalla.
 
-Equipamiento contemplado en el catálogo: **banco**, **mancuernas** y/o **peso corporal**.
+Equipamiento contemplado en el catálogo: **banco**, **mancuernas**, **peso corporal**, **barra**, **liga** y **cardio**.
 
 ## Sesiones definidas
 
-| Sesión | Enfoque | Ejercicios |
-|--------|---------|------------|
-| 1 | Pecho y hombro | Press banca 5×12 · Flexión 5×8 · Laterales 5×12 |
-| 2 | Espalda y brazo | Remo 5×12 · Pullover corporal 5×12 · Curl martillo 5×12 |
-| 3 | Pierna y brazo | Sentadilla 5×12 · Desplante 5×12 · Curl bíceps 5×12 |
+| Día | Rutina | Cierre |
+|-----|--------|--------|
+| Lunes | A · fuerza de cuerpo completo | Caminata o bici 20–30 min |
+| Miércoles | B · fuerza de cuerpo completo | Caminata o bici 20–30 min |
+| Viernes | C · fuerza de cuerpo completo | Caminata o bici 20–30 min |
 
-Descansos por defecto en presets: **60 s** entre series · **90 s** entre ejercicios.
+Cada ejercicio trae sus series, su rango de reps (o tiempo) y su descanso. Si el descanso es un rango, el temporizador usa el valor más alto.
 
 ## Sesión personalizada
 
 1. ¿Quieres elegir **grupo muscular**?
-2. **Sí** → pecho, espalda, pierna, hombro, brazo o core → eliges ejercicios del catálogo y series.
+2. **Sí** → pecho, espalda, pierna, hombro, brazo, core o cardio → eliges ejercicios del catálogo y series.
 3. **No** → solo defines cantidad de ejercicios, series, reps y descansos; en la sesión verás “Ejercicio 1”, “Serie X”, etc.
 
 Valores típicos al configurar: hasta **30** ejercicios, **30** series por ejercicio, reps y descansos ajustables.

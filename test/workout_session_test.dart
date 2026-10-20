@@ -58,4 +58,69 @@ void main() {
 
     session.dispose();
   });
+
+  test('preset-style rest follows each exercise', () {
+    final config = WorkoutConfig(
+      category: MuscleCategory.core,
+      exercises: const [
+        WorkoutExerciseSlot(
+          exerciseId: 'plancha',
+          sets: 2,
+          dose: '20–40 s',
+          restSeconds: 60,
+        ),
+        WorkoutExerciseSlot(
+          exerciseId: 'dead_bug',
+          sets: 1,
+          dose: '10–12 por lado',
+          restSeconds: 45,
+        ),
+      ],
+      repsPerSet: 12,
+      restBetweenSetsSeconds: 30,
+      restBetweenExercisesSeconds: 90,
+    );
+    final session = WorkoutSession(config);
+
+    expect(config.exercises.first.workTarget, '20–40 s');
+    expect(config.exercises[1].workTarget, '10–12 por lado');
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.restBetweenSets);
+    expect(session.remainingSeconds, 60);
+
+    session.skipRest();
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.restBetweenExercises);
+    expect(session.remainingSeconds, 60);
+
+    session.dispose();
+  });
+
+  test('zero rest skips the timer and advances the set', () {
+    final config = WorkoutConfig(
+      category: MuscleCategory.cardio,
+      exercises: const [
+        WorkoutExerciseSlot(
+          exerciseId: 'caminata_bici',
+          sets: 2,
+          dose: '20–30 min',
+          restSeconds: 0,
+        ),
+      ],
+      repsPerSet: 1,
+      restBetweenSetsSeconds: 60,
+      restBetweenExercisesSeconds: 90,
+    );
+    final session = WorkoutSession(config);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.active);
+    expect(session.currentSet, 2);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.completed);
+
+    session.dispose();
+  });
 }

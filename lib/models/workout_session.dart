@@ -66,17 +66,17 @@ class WorkoutSession extends ChangeNotifier {
     final isLastExercise = currentExerciseIndex >= config.exerciseCount - 1;
 
     if (!isLastSet) {
-      _startRest(
+      _startRestOrSkip(
         WorkoutPhase.restBetweenSets,
-        config.restBetweenSetsSeconds,
+        config.restAfterSets(currentExerciseIndex),
       );
       return;
     }
 
     if (!isLastExercise) {
-      _startRest(
+      _startRestOrSkip(
         WorkoutPhase.restBetweenExercises,
-        config.restBetweenExercisesSeconds,
+        config.restAfterExercise(currentExerciseIndex),
       );
       return;
     }
@@ -107,6 +107,17 @@ class WorkoutSession extends ChangeNotifier {
 
   void abandon() {
     _stopTimer();
+  }
+
+  void _startRestOrSkip(WorkoutPhase restPhase, int seconds) {
+    if (seconds <= 0) {
+      phase = restPhase;
+      restDurationSeconds = 0;
+      remainingSeconds = 0;
+      _advanceAfterRest(playSound: false);
+      return;
+    }
+    _startRest(restPhase, seconds);
   }
 
   void _startRest(WorkoutPhase restPhase, int seconds) {

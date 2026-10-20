@@ -75,8 +75,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
               if (!session.isResting && named)
                 Text(
                   widget.config
-                      .exerciseAt(session.currentExerciseIndex)
-                      .name
+                      .exercises[session.currentExerciseIndex]
+                      .label
                       .toUpperCase(),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.oswald(
@@ -135,17 +135,28 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                         ),
                         exerciseName: named
                             ? widget.config
-                                .exerciseAt(session.currentExerciseIndex)
-                                .name
+                                .exercises[session.currentExerciseIndex]
+                                .label
                             : null,
                         exerciseNumber: session.exerciseNumber,
                         exerciseCount: session.exerciseCount,
                         set: session.currentSet,
                         setCount: session.setsForCurrent,
-                        reps: widget.config
-                            .repsAt(session.currentExerciseIndex),
+                        target: widget.config
+                            .exercises[session.currentExerciseIndex]
+                            .workTarget,
                       ),
               ),
+              if (session.phase == WorkoutPhase.restBetweenExercises) ...[
+                const SizedBox(height: 20),
+                _NextExercisePreview(
+                  named: named,
+                  nextNumber: session.exerciseNumber + 1,
+                  total: session.exerciseCount,
+                  slot: widget.config
+                      .exercises[session.currentExerciseIndex + 1],
+                ),
+              ],
               const Spacer(),
               if (session.isResting) ...[
                 Row(
@@ -207,7 +218,7 @@ class _ActivePhase extends StatelessWidget {
     required this.exerciseCount,
     required this.set,
     required this.setCount,
-    required this.reps,
+    required this.target,
   });
 
   final String? exerciseName;
@@ -215,7 +226,7 @@ class _ActivePhase extends StatelessWidget {
   final int exerciseCount;
   final int set;
   final int setCount;
-  final int reps;
+  final String target;
 
   @override
   Widget build(BuildContext context) {
@@ -260,13 +271,70 @@ class _ActivePhase extends StatelessWidget {
         ],
         const SizedBox(height: 6),
         Text(
-          'Serie $set de $setCount · $reps reps',
+          'Serie $set de $setCount · $target',
           textAlign: TextAlign.center,
           style: GoogleFonts.oswald(
             color: AppColors.white,
             fontSize: 26,
             fontWeight: FontWeight.w700,
             height: 1,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NextExercisePreview extends StatelessWidget {
+  const _NextExercisePreview({
+    required this.named,
+    required this.nextNumber,
+    required this.total,
+    required this.slot,
+  });
+
+  final bool named;
+  final int nextNumber;
+  final int total;
+  final WorkoutExerciseSlot slot;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = named ? slot.label : 'Ejercicio $nextNumber';
+
+    return Column(
+      children: [
+        Text(
+          'SIGUIENTE',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.oswald(
+            color: AppColors.lime,
+            fontSize: 14,
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.oswald(
+            color: AppColors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            height: 1.15,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          named
+              ? 'Ejercicio $nextNumber de $total · ${slot.sets} series · ${slot.workTarget}'
+              : 'Ejercicio $nextNumber de $total · ${slot.sets} series',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.barlow(
+            color: AppColors.muted,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],

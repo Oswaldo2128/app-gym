@@ -81,9 +81,9 @@ Flag: `WorkoutConfig.namedExercises`.
 |--------|--------|
 | Descansos distintos serie vs ejercicio | Hecho |
 | Flujo por Aceptar (no auto-avanzar series) | Hecho |
-| Solo banco / mancuernas / peso corporal | Hecho |
+| Solo banco / mancuernas / peso corporal | Ampliado: barra, liga y cardio en rutinas A/B/C |
 | Quitar SVG, solo nombres | Hecho |
-| Presets 1–3 con ejercicios concretos | Hecho |
+| Presets 1–3 con ejercicios concretos | Sustituidos el 2026-10-13 por rutinas A/B/C |
 | Personalizada: preguntar grupo muscular | Hecho |
 | Menú lateral + ir a inicio siempre | Hecho |
 | Documentar para IA | En curso (este árbol `docs/`) |
@@ -93,3 +93,7 @@ Flag: `WorkoutConfig.namedExercises`.
 - Imágenes remotas Wikimedia (fallos de carga/red)
 - Paquete `flutter_svg` + assets SVG por ejercicio (eliminados del producto)
 - Un solo botón “Comenzar” sin bifurcación personalizada/presets
+
+### 9. Rutinas A, B y C (2026-10-13)
+
+Las tres sesiones definidas pasaron a ser **lunes / rutina A**, **miércoles / rutina B** y **viernes / rutina C**. Cada ejercicio guarda su rango (reps o tiempo) y su descanso. Si el descanso es un rango, el temporizador usa el valor alto. La caminata o bici cierra la sesión como un bloque de 20–30 min.

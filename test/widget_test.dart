@@ -57,17 +57,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SESIONES DEFINIDAS'), findsWidgets);
-    expect(find.text('SESIÓN 1'), findsOneWidget);
-    expect(find.text('Ejercicios de pecho y hombro'), findsOneWidget);
-    expect(find.text('SESIÓN 2'), findsOneWidget);
+    expect(find.text('LUNES'), findsOneWidget);
+    expect(find.text('Rutina A'), findsOneWidget);
+    expect(
+      find.textContaining('Sentadilla goblet con mancuerna'),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(
-      find.text('SESIÓN 3'),
-      100,
+      find.text('MIÉRCOLES'),
+      400,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('SESIÓN 3'), findsOneWidget);
-    expect(find.text('Ejercicios de pierna y brazo'), findsOneWidget);
+    expect(find.text('Rutina B'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('VIERNES'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rutina C'), findsOneWidget);
+    expect(find.textContaining('Face pull con liga'), findsOneWidget);
   });
 }

@@ -7,6 +7,7 @@ enum MuscleCategory {
   hombro,
   brazo,
   core,
+  cardio,
 }
 
 enum MotionStyle {
@@ -18,6 +19,7 @@ enum MotionStyle {
   curl,
   crunch,
   fly,
+  cardio,
 }
 
 enum EquipmentType {
@@ -26,6 +28,9 @@ enum EquipmentType {
   benchDumbbells,
   benchBodyweight,
   dumbbellsBodyweight,
+  barbell,
+  band,
+  cardio,
 }
 
 extension EquipmentTypeX on EquipmentType {
@@ -41,6 +46,12 @@ extension EquipmentTypeX on EquipmentType {
         return 'Banco + peso corporal';
       case EquipmentType.dumbbellsBodyweight:
         return 'Mancuernas o peso corporal';
+      case EquipmentType.barbell:
+        return 'Barra';
+      case EquipmentType.band:
+        return 'Liga';
+      case EquipmentType.cardio:
+        return 'Cardio';
     }
   }
 }
@@ -60,10 +71,15 @@ extension MuscleCategoryX on MuscleCategory {
         return 'Brazo';
       case MuscleCategory.core:
         return 'Core';
+      case MuscleCategory.cardio:
+        return 'Cardio';
     }
   }
 
-  String get subtitle => 'Banco, mancuernas o peso corporal';
+  String get subtitle {
+    if (this == MuscleCategory.cardio) return 'Caminata o bici';
+    return 'Banco, mancuernas o peso corporal';
+  }
 
   IconData get icon {
     switch (this) {
@@ -79,6 +95,8 @@ extension MuscleCategoryX on MuscleCategory {
         return Icons.back_hand;
       case MuscleCategory.core:
         return Icons.self_improvement;
+      case MuscleCategory.cardio:
+        return Icons.directions_bike;
     }
   }
 }
@@ -138,6 +156,14 @@ class ExerciseCatalog {
       equipment: EquipmentType.bodyweight,
     ),
     GymExercise(
+      id: 'flexiones_inclinadas',
+      name: 'Flexiones inclinadas en banco',
+      category: MuscleCategory.pecho,
+      motion: MotionStyle.press,
+      cue: 'Manos en el banco, cuerpo en línea',
+      equipment: EquipmentType.benchBodyweight,
+    ),
+    GymExercise(
       id: 'fondos_banco',
       name: 'Fondos en banco',
       category: MuscleCategory.pecho,
@@ -153,6 +179,14 @@ class ExerciseCatalog {
       motion: MotionStyle.pull,
       cue: 'Rodilla y mano en banco, tira a la cadera',
       equipment: EquipmentType.benchDumbbells,
+    ),
+    GymExercise(
+      id: 'remo_liga',
+      name: 'Remo con liga',
+      category: MuscleCategory.espalda,
+      motion: MotionStyle.pull,
+      cue: 'Ancla la liga y tira hacia la cadera',
+      equipment: EquipmentType.band,
     ),
     GymExercise(
       id: 'remo_dos_mancuernas',
@@ -244,6 +278,22 @@ class ExerciseCatalog {
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
+      id: 'peso_muerto_rumano_barra',
+      name: 'Peso muerto rumano con barra',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.hinge,
+      cue: 'Barra cerca de las piernas, cadera atrás',
+      equipment: EquipmentType.barbell,
+    ),
+    GymExercise(
+      id: 'elevaciones_gemelos',
+      name: 'Elevaciones de gemelos',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.raise,
+      cue: 'Sube sobre las puntas y baja controlado',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
       id: 'puente_gluteos',
       name: 'Puente / hip thrust',
       category: MuscleCategory.pierna,
@@ -293,6 +343,14 @@ class ExerciseCatalog {
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
+      id: 'face_pull_liga',
+      name: 'Face pull con liga',
+      category: MuscleCategory.hombro,
+      motion: MotionStyle.pull,
+      cue: 'Tira hacia la cara y abre los codos',
+      equipment: EquipmentType.band,
+    ),
+    GymExercise(
       id: 'press_arnold',
       name: 'Press Arnold',
       category: MuscleCategory.hombro,
@@ -334,6 +392,14 @@ class ExerciseCatalog {
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
+      id: 'extension_triceps_liga',
+      name: 'Extensión de tríceps con liga',
+      category: MuscleCategory.brazo,
+      motion: MotionStyle.press,
+      cue: 'Extiende los codos contra la liga',
+      equipment: EquipmentType.band,
+    ),
+    GymExercise(
       id: 'patada_triceps',
       name: 'Patada de tríceps',
       category: MuscleCategory.brazo,
@@ -359,6 +425,14 @@ class ExerciseCatalog {
       equipment: EquipmentType.bodyweight,
     ),
     GymExercise(
+      id: 'plancha_lateral',
+      name: 'Plancha lateral',
+      category: MuscleCategory.core,
+      motion: MotionStyle.crunch,
+      cue: 'Cuerpo alineado de lado, cadera arriba',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
       id: 'elevacion_piernas',
       name: 'Elevación de piernas',
       category: MuscleCategory.core,
@@ -381,6 +455,15 @@ class ExerciseCatalog {
       motion: MotionStyle.crunch,
       cue: 'Espalda pegada al piso, extiende opuesto',
       equipment: EquipmentType.bodyweight,
+    ),
+    // Cardio
+    GymExercise(
+      id: 'caminata_bici',
+      name: 'Caminata rápida o bici',
+      category: MuscleCategory.cardio,
+      motion: MotionStyle.cardio,
+      cue: 'Ritmo constante durante todo el bloque',
+      equipment: EquipmentType.cardio,
     ),
   ];
 

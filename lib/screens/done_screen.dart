@@ -15,7 +15,11 @@ class DoneScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final seriesSummary = config.namedExercises
         ? config.exercises
-            .map((e) => '${e.exercise.name}: ${e.sets}')
+            .map(
+              (e) => e.dose == null
+                  ? '${e.label}: ${e.sets}'
+                  : '${e.label}: ${e.volumeText}',
+            )
             .join(' · ')
         : [
             for (var i = 0; i < config.exercises.length; i++)
@@ -37,48 +41,57 @@ class DoneScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Spacer(),
-              Text(
-                'LISTO',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.oswald(
-                  color: AppColors.lime,
-                  fontSize: 64,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 4,
-                  height: 1,
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 24),
+                      Text(
+                        'LISTO',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.oswald(
+                          color: AppColors.lime,
+                          fontSize: 64,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 4,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.barlow(
+                          color: AppColors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Text(
+                        config.hasCustomDoses
+                            ? '${config.exerciseCount} ejercicios · ${config.totalSets()} series'
+                            : '${config.exerciseCount} ejercicios · ${config.totalSets()} series · ${config.repsPerSet} reps',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.oswald(
+                          color: AppColors.muted,
+                          fontSize: 18,
+                          letterSpacing: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        seriesSummary,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.barlow(
+                          color: AppColors.muted,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.barlow(
-                  color: AppColors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 28),
-              Text(
-                '${config.exerciseCount} ejercicios · ${config.totalSets()} series · ${config.repsPerSet} reps',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.oswald(
-                  color: AppColors.muted,
-                  fontSize: 18,
-                  letterSpacing: 1,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                seriesSummary,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.barlow(
-                  color: AppColors.muted,
-                  fontSize: 14,
-                ),
-              ),
-              const Spacer(),
               ElevatedButton(
                 onPressed: () {
                   Navigator.of(context).popUntil((route) => route.isFirst);

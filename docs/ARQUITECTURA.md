@@ -19,12 +19,13 @@ No hay persistencia ni red. Todo el estado de un entrenamiento vive en memoria e
 ### `GymExercise` (`exercise_catalog.dart`)
 
 - `id`, `name`, `category`, `motion`, `cue`, `equipment`
-- Categorías: pecho, espalda, pierna, hombro, brazo, core
-- Equipo: `bodyweight`, `dumbbells`, `benchDumbbells`, `benchBodyweight`, `dumbbellsBodyweight`
+- Categorías: pecho, espalda, pierna, hombro, brazo, core, cardio
+- Equipo: `bodyweight`, `dumbbells`, `benchDumbbells`, `benchBodyweight`, `dumbbellsBodyweight`, `barbell`, `band`, `cardio`
 
 ### `WorkoutExerciseSlot` (`workout_config.dart`)
 
 - `exerciseId`, `sets`, `reps` (reps por ejercicio)
+- Opcionales, usados por las sesiones definidas: `displayName`, `dose` (rango o tiempo), `restSeconds`, `restLabel`
 - En modo anónimo el `exerciseId` es placeholder (no se muestra)
 
 ### `WorkoutConfig`
@@ -34,8 +35,8 @@ No hay persistencia ni red. Todo el estado de un entrenamiento vive en memoria e
 | `category` | Grupo muscular (o placeholder si anónimo) |
 | `exercises` | Lista de slots |
 | `repsPerSet` | Resumen / default global (setup aplica a slots) |
-| `restBetweenSetsSeconds` | Descanso intra-ejercicio |
-| `restBetweenExercisesSeconds` | Descanso al cambiar de ejercicio |
+| `restBetweenSetsSeconds` | Descanso intra-ejercicio si el slot no trae `restSeconds` |
+| `restBetweenExercisesSeconds` | Descanso al cambiar de ejercicio si el slot no trae `restSeconds` |
 | `sessionTitle` | Título opcional (presets / anónimo) |
 | `namedExercises` | `true` = mostrar nombres; `false` = “Ejercicio N” |
 
@@ -52,7 +53,7 @@ Acciones: `completeSet`, `skipRest`, `restartRest`, `togglePause`, `abandon`.
 
 ### `PresetSession` (`preset_sessions.dart`)
 
-Lista estática `PresetSession.all` con 3 configs listas.
+Lista estática `PresetSession.all`: lunes rutina A, miércoles rutina B y viernes rutina C. Cada ejercicio lleva su rango y su descanso.
 
 ## Navegación
 

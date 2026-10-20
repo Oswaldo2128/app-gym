@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../models/preset_sessions.dart';
+import '../models/workout_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gym_scaffold.dart';
 import 'workout_screen.dart';
@@ -55,6 +56,12 @@ class _PresetCard extends StatelessWidget {
   final PresetSession preset;
   final VoidCallback onStart;
 
+  String _exerciseDetail(WorkoutExerciseSlot slot) {
+    final rest = slot.restLabel;
+    if (rest == null || rest == '—') return slot.volumeText;
+    return '${slot.volumeText} · descanso $rest';
+  }
+
   @override
   Widget build(BuildContext context) {
     final config = preset.config;
@@ -89,26 +96,25 @@ class _PresetCard extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               for (var i = 0; i < config.exercises.length; i++) ...[
-                if (i > 0) const SizedBox(height: 8),
+                if (i > 0) const SizedBox(height: 10),
                 Text(
-                  'Ejercicio ${i + 1} · ${config.exercises[i].exercise.name} '
-                  '${config.exercises[i].sets}x${config.exercises[i].reps}',
+                  '${i + 1}. ${config.exercises[i].label}',
+                  style: GoogleFonts.barlow(
+                    color: AppColors.white,
+                    fontSize: 15,
+                    height: 1.25,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  _exerciseDetail(config.exercises[i]),
                   style: GoogleFonts.barlow(
                     color: AppColors.muted,
-                    fontSize: 15,
+                    fontSize: 14,
                     height: 1.3,
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
-              Text(
-                'Descanso series 1 min · entre ejercicios 1 min 30 s',
-                style: GoogleFonts.barlow(
-                  color: AppColors.lime.withValues(alpha: 0.85),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
               const SizedBox(height: 14),
               Align(
                 alignment: Alignment.centerRight,

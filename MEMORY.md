@@ -2,7 +2,7 @@
 
 Actualizar este archivo cuando cambien decisiones de producto, arquitectura o pendientes importantes.
 
-Última actualización: 2026-10-02 (docs/ de contexto para IA)
+Última actualización: 2026-10-19 (preview del siguiente ejercicio en descanso)
 
 ## Onboarding rápido (agente)
 
@@ -23,10 +23,11 @@ Repo: https://github.com/Oswaldo2128/app-gym · rama `main`.
 
 | Decisión | Detalle |
 |----------|---------|
-| Equipo permitido | Solo banco, mancuernas, peso corporal (o combo). `EquipmentType`. |
+| Equipo permitido | Banco, mancuernas, peso corporal, barra, liga y cardio. `EquipmentType`. |
 | Sin demos SVG | Quitadas; workout muestra nombres o “Ejercicio N”. |
 | Personalizada | Pregunta grupo muscular; sin grupo → sin dropdowns. |
-| Presets | 3 sesiones fijas, 60s / 90s. |
+| Presets | Lunes A, miércoles B, viernes C. Descanso y rango por ejercicio. |
+| Descanso entre ejercicios | Muestra “Siguiente” con nombre, series y meta del próximo. |
 | Reps | Por ejercicio (`WorkoutExerciseSlot.reps`). |
 | Navegación | `GymScaffold`: drawer + Inicio siempre. |
 | Sonidos | `assets/sounds/` start, rest_done, complete. |
@@ -35,9 +36,11 @@ Repo: https://github.com/Oswaldo2128/app-gym · rama `main`.
 
 ## Presets actuales
 
-1. **Sesión 1** pecho/hombro: press banca 5×12, flexión 5×8, laterales 5×12  
-2. **Sesión 2** espalda/brazo: remo mancuernas 5×12, pullover corporal 5×12, curl martillo 5×12  
-3. **Sesión 3** pierna/brazo: sentadilla corporal 5×12, desplante 5×12, curl bíceps 5×12  
+1. **Lunes · Rutina A** — sentadilla, press pecho, remo, peso muerto rumano, flexiones inclinadas, laterales, plancha, cardio  
+2. **Miércoles · Rutina B** — búlgara, press militar, remo con liga, hip thrust, press inclinado, curl, dead bug, cardio  
+3. **Viernes · Rutina C** — peso muerto rumano, press pecho, remo a una mano, zancadas, face pull, tríceps, gemelos, plancha lateral, cardio  
+
+El descanso de cada ejercicio es el de su fila. Si el rango es 90–120 s, el temporizador cuenta 120 s (se puede saltar). La caminata o bici es un bloque de 20–30 min, sin descanso.
 
 ## Mapa mental de pantallas
 
