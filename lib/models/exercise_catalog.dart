@@ -27,6 +27,8 @@ enum EquipmentType {
   dumbbells,
   benchDumbbells,
   benchBodyweight,
+  inclineBenchDumbbells,
+  inclineBenchBodyweight,
   dumbbellsBodyweight,
   barbell,
   band,
@@ -39,13 +41,17 @@ extension EquipmentTypeX on EquipmentType {
       case EquipmentType.bodyweight:
         return 'Peso corporal';
       case EquipmentType.dumbbells:
-        return 'Mancuernas';
+        return 'Mancuernas de 7 kg';
       case EquipmentType.benchDumbbells:
-        return 'Banco + mancuernas';
+        return 'Banco plano + mancuernas de 7 kg';
       case EquipmentType.benchBodyweight:
-        return 'Banco + peso corporal';
+        return 'Banco plano + peso corporal';
+      case EquipmentType.inclineBenchDumbbells:
+        return 'Banco inclinado + mancuernas de 7 kg';
+      case EquipmentType.inclineBenchBodyweight:
+        return 'Banco inclinado + peso corporal';
       case EquipmentType.dumbbellsBodyweight:
-        return 'Mancuernas o peso corporal';
+        return 'Mancuernas de 7 kg o peso corporal';
       case EquipmentType.barbell:
         return 'Barra';
       case EquipmentType.band:
@@ -77,8 +83,8 @@ extension MuscleCategoryX on MuscleCategory {
   }
 
   String get subtitle {
-    if (this == MuscleCategory.cardio) return 'Caminata o bici';
-    return 'Banco, mancuernas o peso corporal';
+    if (this == MuscleCategory.cardio) return 'Sin peso extra';
+    return 'Peso corporal, banco o mancuernas de 7 kg';
   }
 
   IconData get icon {
@@ -119,7 +125,9 @@ class GymExercise {
   final EquipmentType equipment;
 }
 
-/// Mejores ejercicios con banco, mancuernas y/o peso corporal.
+/// Ejercicios con peso corporal, banco plano, banco inclinado
+/// y dos mancuernas de 7 kg, solos o combinados.
+/// Dentro de cada grupo, el primero es el más útil para armar la sesión.
 class ExerciseCatalog {
   static const List<GymExercise> all = [
     // Pecho
@@ -128,7 +136,7 @@ class ExerciseCatalog {
       name: 'Press de banca con mancuernas',
       category: MuscleCategory.pecho,
       motion: MotionStyle.press,
-      cue: 'Baja controlado al pecho y empuja fuerte',
+      cue: 'En banco plano, baja al pecho y empuja las dos de 7 kg',
       equipment: EquipmentType.benchDumbbells,
     ),
     GymExercise(
@@ -136,16 +144,8 @@ class ExerciseCatalog {
       name: 'Press inclinado con mancuernas',
       category: MuscleCategory.pecho,
       motion: MotionStyle.press,
-      cue: 'Banco a 30-45°. Enfoca pecho alto',
-      equipment: EquipmentType.benchDumbbells,
-    ),
-    GymExercise(
-      id: 'aperturas',
-      name: 'Aperturas con mancuernas',
-      category: MuscleCategory.pecho,
-      motion: MotionStyle.fly,
-      cue: 'Abre en arco amplio y junta arriba',
-      equipment: EquipmentType.benchDumbbells,
+      cue: 'Banco a 30-45°. Empuja hacia arriba y un poco atrás',
+      equipment: EquipmentType.inclineBenchDumbbells,
     ),
     GymExercise(
       id: 'flexiones',
@@ -156,68 +156,92 @@ class ExerciseCatalog {
       equipment: EquipmentType.bodyweight,
     ),
     GymExercise(
-      id: 'flexiones_inclinadas',
-      name: 'Flexiones inclinadas en banco',
+      id: 'aperturas',
+      name: 'Aperturas en banco con mancuernas',
       category: MuscleCategory.pecho,
-      motion: MotionStyle.press,
-      cue: 'Manos en el banco, cuerpo en línea',
-      equipment: EquipmentType.benchBodyweight,
-    ),
-    GymExercise(
-      id: 'fondos_banco',
-      name: 'Fondos en banco',
-      category: MuscleCategory.pecho,
-      motion: MotionStyle.press,
-      cue: 'Manos en el banco, baja y empuja',
-      equipment: EquipmentType.benchBodyweight,
-    ),
-    // Espalda
-    GymExercise(
-      id: 'remo_mancuerna',
-      name: 'Remo a una mano',
-      category: MuscleCategory.espalda,
-      motion: MotionStyle.pull,
-      cue: 'Rodilla y mano en banco, tira a la cadera',
+      motion: MotionStyle.fly,
+      cue: 'En banco plano, abre en arco y junta arriba',
       equipment: EquipmentType.benchDumbbells,
     ),
     GymExercise(
-      id: 'remo_liga',
-      name: 'Remo con liga',
-      category: MuscleCategory.espalda,
-      motion: MotionStyle.pull,
-      cue: 'Ancla la liga y tira hacia la cadera',
-      equipment: EquipmentType.band,
+      id: 'aperturas_inclinadas',
+      name: 'Aperturas inclinadas con mancuernas',
+      category: MuscleCategory.pecho,
+      motion: MotionStyle.fly,
+      cue: 'Banco inclinado, abre con control y junta arriba',
+      equipment: EquipmentType.inclineBenchDumbbells,
     ),
+    GymExercise(
+      id: 'press_piso_mancuernas',
+      name: 'Press en el piso con mancuernas',
+      category: MuscleCategory.pecho,
+      motion: MotionStyle.press,
+      cue: 'Sin banco: acostado, codos a 45° y empuja',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'flexiones_inclinadas',
+      name: 'Flexiones con manos en el banco',
+      category: MuscleCategory.pecho,
+      motion: MotionStyle.press,
+      cue: 'Manos en el banco plano, cuerpo en línea',
+      equipment: EquipmentType.benchBodyweight,
+    ),
+    GymExercise(
+      id: 'flexiones_pies_banco',
+      name: 'Flexiones con pies en el banco',
+      category: MuscleCategory.pecho,
+      motion: MotionStyle.press,
+      cue: 'Pies arriba en el banco, baja el pecho al piso',
+      equipment: EquipmentType.benchBodyweight,
+    ),
+    GymExercise(
+      id: 'flexiones_banco_inclinado',
+      name: 'Flexiones en banco inclinado',
+      category: MuscleCategory.pecho,
+      motion: MotionStyle.press,
+      cue: 'Manos en el banco inclinado, cuerpo en línea',
+      equipment: EquipmentType.inclineBenchBodyweight,
+    ),
+    // Espalda
     GymExercise(
       id: 'remo_dos_mancuernas',
       name: 'Remo con mancuernas',
       category: MuscleCategory.espalda,
       motion: MotionStyle.pull,
-      cue: 'Inclínate, codos cerca y aprieta espalda',
+      cue: 'Inclínate, codos cerca y aprieta la espalda',
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
-      id: 'pullover_mancuerna',
-      name: 'Pullover con mancuerna',
+      id: 'remo_mancuerna',
+      name: 'Remo a una mano en banco',
       category: MuscleCategory.espalda,
       motion: MotionStyle.pull,
-      cue: 'En banco, lleva la mancuerna atrás y adelante',
+      cue: 'Rodilla y mano en el banco, tira la mancuerna a la cadera',
       equipment: EquipmentType.benchDumbbells,
     ),
     GymExercise(
-      id: 'pullover_peso_corporal',
-      name: 'Pullover de peso corporal',
+      id: 'remo_inclinado',
+      name: 'Remo en banco inclinado',
       category: MuscleCategory.espalda,
       motion: MotionStyle.pull,
-      cue: 'Brazos extendidos atrás y adelante con control',
-      equipment: EquipmentType.bodyweight,
+      cue: 'Pecho apoyado en el banco inclinado, tira las dos mancuernas',
+      equipment: EquipmentType.inclineBenchDumbbells,
+    ),
+    GymExercise(
+      id: 'pullover_mancuerna',
+      name: 'Pullover en banco',
+      category: MuscleCategory.espalda,
+      motion: MotionStyle.pull,
+      cue: 'Apoya la espalda en el banco y lleva la mancuerna atrás',
+      equipment: EquipmentType.benchDumbbells,
     ),
     GymExercise(
       id: 'peso_muerto_mancuernas',
       name: 'Peso muerto con mancuernas',
       category: MuscleCategory.espalda,
       motion: MotionStyle.hinge,
-      cue: 'Cadera atrás, espalda neutra',
+      cue: 'Mancuernas a los lados, cadera atrás, espalda neutra',
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
@@ -230,6 +254,54 @@ class ExerciseCatalog {
     ),
     // Pierna
     GymExercise(
+      id: 'sentadilla_goblet',
+      name: 'Sentadilla goblet',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Las dos mancuernas de 7 kg al pecho y baja profundo',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'zancadas',
+      name: 'Zancadas con mancuernas',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Una mancuerna en cada mano, paso largo',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'peso_muerto_rumano',
+      name: 'Peso muerto rumano',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.hinge,
+      cue: 'Mancuernas frente a los muslos, cadera atrás',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'sentadilla_bulgara',
+      name: 'Sentadilla búlgara',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Pie trasero en el banco, mancuernas a los lados',
+      equipment: EquipmentType.benchDumbbells,
+    ),
+    GymExercise(
+      id: 'hip_thrust_banco',
+      name: 'Hip thrust en banco',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.hinge,
+      cue: 'Espalda en el banco, mancuerna en la pelvis, empuja arriba',
+      equipment: EquipmentType.benchDumbbells,
+    ),
+    GymExercise(
+      id: 'step_up_banco',
+      name: 'Step-up al banco',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Sube al banco con una pierna; puedes llevar mancuernas',
+      equipment: EquipmentType.benchDumbbells,
+    ),
+    GymExercise(
       id: 'sentadilla',
       name: 'Sentadilla de peso corporal',
       category: MuscleCategory.pierna,
@@ -238,76 +310,84 @@ class ExerciseCatalog {
       equipment: EquipmentType.bodyweight,
     ),
     GymExercise(
-      id: 'desplante',
-      name: 'Desplante de peso corporal',
-      category: MuscleCategory.pierna,
-      motion: MotionStyle.squat,
-      cue: 'Paso largo, rodilla estable',
-      equipment: EquipmentType.bodyweight,
-    ),
-    GymExercise(
-      id: 'sentadilla_goblet',
-      name: 'Sentadilla goblet',
-      category: MuscleCategory.pierna,
-      motion: MotionStyle.squat,
-      cue: 'Mancuerna al pecho, baja profunda',
-      equipment: EquipmentType.dumbbells,
-    ),
-    GymExercise(
-      id: 'zancadas',
-      name: 'Zancadas con mancuernas',
-      category: MuscleCategory.pierna,
-      motion: MotionStyle.squat,
-      cue: 'Paso largo, rodilla estable',
-      equipment: EquipmentType.dumbbells,
-    ),
-    GymExercise(
-      id: 'sentadilla_bulgara',
-      name: 'Sentadilla búlgara',
-      category: MuscleCategory.pierna,
-      motion: MotionStyle.squat,
-      cue: 'Pie trasero en banco, baja controlado',
-      equipment: EquipmentType.benchDumbbells,
-    ),
-    GymExercise(
-      id: 'peso_muerto_rumano',
-      name: 'Peso muerto rumano',
+      id: 'puente_gluteos',
+      name: 'Puente de glúteos',
       category: MuscleCategory.pierna,
       motion: MotionStyle.hinge,
-      cue: 'Empuja cadera atrás, siente femorales',
-      equipment: EquipmentType.dumbbells,
-    ),
-    GymExercise(
-      id: 'peso_muerto_rumano_barra',
-      name: 'Peso muerto rumano con barra',
-      category: MuscleCategory.pierna,
-      motion: MotionStyle.hinge,
-      cue: 'Barra cerca de las piernas, cadera atrás',
-      equipment: EquipmentType.barbell,
+      cue: 'Empuja la cadera; opcional una mancuerna en la pelvis',
+      equipment: EquipmentType.dumbbellsBodyweight,
     ),
     GymExercise(
       id: 'elevaciones_gemelos',
       name: 'Elevaciones de gemelos',
       category: MuscleCategory.pierna,
       motion: MotionStyle.raise,
-      cue: 'Sube sobre las puntas y baja controlado',
-      equipment: EquipmentType.bodyweight,
-    ),
-    GymExercise(
-      id: 'puente_gluteos',
-      name: 'Puente / hip thrust',
-      category: MuscleCategory.pierna,
-      motion: MotionStyle.hinge,
-      cue: 'Empuja cadera arriba; opcional mancuerna',
+      cue: 'Sube a puntas; puedes sostener las mancuernas',
       equipment: EquipmentType.dumbbellsBodyweight,
     ),
     GymExercise(
-      id: 'step_up_banco',
-      name: 'Step-up al banco',
+      id: 'gemelos_banco',
+      name: 'Gemelos en el borde del banco',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.raise,
+      cue: 'Puntas en el borde, baja el talón y sube',
+      equipment: EquipmentType.benchDumbbells,
+    ),
+    GymExercise(
+      id: 'zancada_inversa',
+      name: 'Zancada inversa',
       category: MuscleCategory.pierna,
       motion: MotionStyle.squat,
-      cue: 'Sube al banco con una pierna y controla',
+      cue: 'Paso atrás, rodilla estable, mancuernas a los lados',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'hip_thrust_una_pierna',
+      name: 'Hip thrust a una pierna',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.hinge,
+      cue: 'Espalda en el banco, una pierna, mancuerna en la pelvis',
       equipment: EquipmentType.benchDumbbells,
+    ),
+    GymExercise(
+      id: 'peso_muerto_b_stance',
+      name: 'Peso muerto B-stance',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.hinge,
+      cue: 'Pie de atrás en punta y carga la pierna de adelante',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'sentadilla_sumo',
+      name: 'Sentadilla sumo con mancuernas',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Pies anchos, las dos mancuernas entre las piernas',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'gemelos_una_pierna',
+      name: 'Elevación de talones a una pierna',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.raise,
+      cue: 'Una pierna, sube el talón; puedes apoyarte en el banco',
+      equipment: EquipmentType.dumbbellsBodyweight,
+    ),
+    GymExercise(
+      id: 'sentadilla_isometrica',
+      name: 'Sentadilla isométrica en pared',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Espalda en la pared, rodillas cerca de 90° y aguanta',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
+      id: 'curl_femoral_toalla',
+      name: 'Curl femoral con toalla',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.curl,
+      cue: 'Acostado, talones sobre la toalla y desliza hacia ti',
+      equipment: EquipmentType.bodyweight,
     ),
     // Hombro
     GymExercise(
@@ -315,23 +395,31 @@ class ExerciseCatalog {
       name: 'Press de hombro',
       category: MuscleCategory.hombro,
       motion: MotionStyle.press,
-      cue: 'Sentado o de pie, empuja vertical',
+      cue: 'De pie, empuja las dos mancuernas de 7 kg arriba',
       equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'press_hombro_banco',
+      name: 'Press de hombro en banco inclinado',
+      category: MuscleCategory.hombro,
+      motion: MotionStyle.press,
+      cue: 'Sentado, espalda en el banco inclinado, empuja arriba',
+      equipment: EquipmentType.inclineBenchDumbbells,
+    ),
+    GymExercise(
+      id: 'press_militar_sentado',
+      name: 'Press militar sentado',
+      category: MuscleCategory.hombro,
+      motion: MotionStyle.press,
+      cue: 'Banco casi vertical, empuja las dos mancuernas arriba',
+      equipment: EquipmentType.inclineBenchDumbbells,
     ),
     GymExercise(
       id: 'elevaciones_laterales',
-      name: 'Laterales de hombro con mancuernas',
+      name: 'Laterales de hombro',
       category: MuscleCategory.hombro,
       motion: MotionStyle.raise,
-      cue: 'Sube a la altura de hombros',
-      equipment: EquipmentType.dumbbells,
-    ),
-    GymExercise(
-      id: 'elevaciones_frontales',
-      name: 'Elevaciones frontales',
-      category: MuscleCategory.hombro,
-      motion: MotionStyle.raise,
-      cue: 'Controla la bajada',
+      cue: 'Sube hasta el hombro y baja lento',
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
@@ -339,24 +427,32 @@ class ExerciseCatalog {
       name: 'Pájaros (deltoides posterior)',
       category: MuscleCategory.hombro,
       motion: MotionStyle.fly,
-      cue: 'Inclínate y abre los brazos',
+      cue: 'Inclínate y abre los brazos con las mancuernas',
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
-      id: 'face_pull_liga',
-      name: 'Face pull con liga',
+      id: 'pajaros_inclinado',
+      name: 'Pájaros en banco inclinado',
+      category: MuscleCategory.hombro,
+      motion: MotionStyle.fly,
+      cue: 'Pecho apoyado, abre los brazos hacia los lados',
+      equipment: EquipmentType.inclineBenchDumbbells,
+    ),
+    GymExercise(
+      id: 'rotacion_externa',
+      name: 'Rotación externa de hombro',
       category: MuscleCategory.hombro,
       motion: MotionStyle.pull,
-      cue: 'Tira hacia la cara y abre los codos',
-      equipment: EquipmentType.band,
+      cue: 'Codo pegado al costado, abre el antebrazo hacia afuera',
+      equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
-      id: 'press_arnold',
-      name: 'Press Arnold',
+      id: 'flexiones_pike',
+      name: 'Flexiones pike',
       category: MuscleCategory.hombro,
       motion: MotionStyle.press,
-      cue: 'Rota las mancuernas al subir',
-      equipment: EquipmentType.dumbbells,
+      cue: 'Cadera alta, baja la cabeza hacia el piso',
+      equipment: EquipmentType.bodyweight,
     ),
     // Brazo
     GymExercise(
@@ -364,8 +460,24 @@ class ExerciseCatalog {
       name: 'Curl bíceps con mancuernas',
       category: MuscleCategory.brazo,
       motion: MotionStyle.curl,
-      cue: 'Codos fijos, sin balancear',
+      cue: 'Codos fijos, mancuernas de 7 kg, sin balancear',
       equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'curl_alternado',
+      name: 'Curl de bíceps alternado',
+      category: MuscleCategory.brazo,
+      motion: MotionStyle.curl,
+      cue: 'Sube una mancuerna y luego la otra, codos quietos',
+      equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'curl_inclinado',
+      name: 'Curl en banco inclinado',
+      category: MuscleCategory.brazo,
+      motion: MotionStyle.curl,
+      cue: 'Espalda apoyada, baja los brazos y sube sin balancear',
+      equipment: EquipmentType.inclineBenchDumbbells,
     ),
     GymExercise(
       id: 'curl_martillo',
@@ -376,46 +488,46 @@ class ExerciseCatalog {
       equipment: EquipmentType.dumbbells,
     ),
     GymExercise(
-      id: 'fondos_triceps',
-      name: 'Fondos de tríceps en banco',
-      category: MuscleCategory.brazo,
-      motion: MotionStyle.press,
-      cue: 'Baja hasta 90° y empuja',
-      equipment: EquipmentType.benchBodyweight,
-    ),
-    GymExercise(
       id: 'extension_triceps',
       name: 'Extensión de tríceps overhead',
       category: MuscleCategory.brazo,
       motion: MotionStyle.press,
-      cue: 'Mancuerna arriba, solo mueve antebrazos',
+      cue: 'Una mancuerna de 7 kg detrás de la cabeza',
       equipment: EquipmentType.dumbbells,
-    ),
-    GymExercise(
-      id: 'extension_triceps_liga',
-      name: 'Extensión de tríceps con liga',
-      category: MuscleCategory.brazo,
-      motion: MotionStyle.press,
-      cue: 'Extiende los codos contra la liga',
-      equipment: EquipmentType.band,
     ),
     GymExercise(
       id: 'patada_triceps',
       name: 'Patada de tríceps',
       category: MuscleCategory.brazo,
       motion: MotionStyle.press,
-      cue: 'Extiende el brazo atrás sin balancear',
-      equipment: EquipmentType.dumbbells,
+      cue: 'Apoya una mano en el banco y extiende el brazo atrás',
+      equipment: EquipmentType.benchDumbbells,
     ),
-    // Core
     GymExercise(
-      id: 'crunch',
-      name: 'Crunch',
-      category: MuscleCategory.core,
-      motion: MotionStyle.crunch,
-      cue: 'Enrolla el torso, no el cuello',
+      id: 'extension_triceps_banco',
+      name: 'Extensión de tríceps en banco',
+      category: MuscleCategory.brazo,
+      motion: MotionStyle.press,
+      cue: 'Acostado en el banco, baja las mancuernas hacia la frente',
+      equipment: EquipmentType.benchDumbbells,
+    ),
+    GymExercise(
+      id: 'fondos_triceps',
+      name: 'Fondos de tríceps en banco',
+      category: MuscleCategory.brazo,
+      motion: MotionStyle.press,
+      cue: 'Manos en el borde del banco, baja y empuja',
+      equipment: EquipmentType.benchBodyweight,
+    ),
+    GymExercise(
+      id: 'flexiones_diamante',
+      name: 'Flexiones diamante',
+      category: MuscleCategory.brazo,
+      motion: MotionStyle.press,
+      cue: 'Manos juntas bajo el pecho, codos cerca del cuerpo',
       equipment: EquipmentType.bodyweight,
     ),
+    // Core
     GymExercise(
       id: 'plancha',
       name: 'Plancha',
@@ -433,6 +545,22 @@ class ExerciseCatalog {
       equipment: EquipmentType.bodyweight,
     ),
     GymExercise(
+      id: 'hollow_hold',
+      name: 'Hollow hold',
+      category: MuscleCategory.core,
+      motion: MotionStyle.crunch,
+      cue: 'Espalda baja pegada al piso, brazos y piernas largos',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
+      id: 'dead_bug',
+      name: 'Dead bug',
+      category: MuscleCategory.core,
+      motion: MotionStyle.crunch,
+      cue: 'Espalda pegada al piso, extiende el lado opuesto',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
       id: 'elevacion_piernas',
       name: 'Elevación de piernas',
       category: MuscleCategory.core,
@@ -441,20 +569,28 @@ class ExerciseCatalog {
       equipment: EquipmentType.bodyweight,
     ),
     GymExercise(
+      id: 'crunch_banco',
+      name: 'Crunch en banco',
+      category: MuscleCategory.core,
+      motion: MotionStyle.crunch,
+      cue: 'Siéntate en el banco, recuéstate y sube el torso',
+      equipment: EquipmentType.benchBodyweight,
+    ),
+    GymExercise(
+      id: 'elevacion_piernas_banco',
+      name: 'Elevación de piernas en banco',
+      category: MuscleCategory.core,
+      motion: MotionStyle.raise,
+      cue: 'Siéntate al borde, sujétate y sube las piernas',
+      equipment: EquipmentType.benchBodyweight,
+    ),
+    GymExercise(
       id: 'russian_twist',
       name: 'Russian twist',
       category: MuscleCategory.core,
       motion: MotionStyle.crunch,
-      cue: 'Gira el torso; puedes usar mancuerna',
-      equipment: EquipmentType.dumbbellsBodyweight,
-    ),
-    GymExercise(
-      id: 'dead_bug',
-      name: 'Dead bug',
-      category: MuscleCategory.core,
-      motion: MotionStyle.crunch,
-      cue: 'Espalda pegada al piso, extiende opuesto',
-      equipment: EquipmentType.bodyweight,
+      cue: 'Gira el torso con una mancuerna de 7 kg',
+      equipment: EquipmentType.dumbbells,
     ),
     // Cardio
     GymExercise(
@@ -465,10 +601,39 @@ class ExerciseCatalog {
       cue: 'Ritmo constante durante todo el bloque',
       equipment: EquipmentType.cardio,
     ),
+    GymExercise(
+      id: 'escaladores',
+      name: 'Escaladores',
+      category: MuscleCategory.cardio,
+      motion: MotionStyle.cardio,
+      cue: 'En plancha, lleva las rodillas al pecho alternando',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
+      id: 'saltos_tijera',
+      name: 'Saltos de tijera',
+      category: MuscleCategory.cardio,
+      motion: MotionStyle.cardio,
+      cue: 'Salta abriendo brazos y piernas',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
+      id: 'frontenis',
+      name: 'Frontenis',
+      category: MuscleCategory.cardio,
+      motion: MotionStyle.cardio,
+      cue: 'Juega el partido, hidrátate y cierra con movilidad suave',
+      equipment: EquipmentType.cardio,
+    ),
   ];
 
   static List<GymExercise> byCategory(MuscleCategory category) {
     return all.where((e) => e.category == category).toList();
+  }
+
+  static List<GymExercise> byCategories(List<MuscleCategory> categories) {
+    final selected = categories.toSet();
+    return all.where((e) => selected.contains(e.category)).toList();
   }
 
   static GymExercise byId(String id) {

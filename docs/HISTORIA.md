@@ -81,10 +81,10 @@ Flag: `WorkoutConfig.namedExercises`.
 |--------|--------|
 | Descansos distintos serie vs ejercicio | Hecho |
 | Flujo por Aceptar (no auto-avanzar series) | Hecho |
-| Solo banco / mancuernas / peso corporal | Ampliado: barra, liga y cardio en rutinas A/B/C |
+| Solo banco / mancuernas / peso corporal | 2026-11-04: peso corporal, banco plano, banco inclinado y dos mancuernas de 7 kg |
 | Quitar SVG, solo nombres | Hecho |
-| Presets 1–3 con ejercicios concretos | Sustituidos el 2026-10-13 por rutinas A/B/C |
-| Personalizada: preguntar grupo muscular | Hecho |
+| Presets 1–3 con ejercicios concretos | Sustituidos el 2026-11-04 por el plan de lunes a jueves |
+| Personalizada: preguntar grupo muscular | Hecho; desde 2026-11-04 se elige uno o más |
 | Menú lateral + ir a inicio siempre | Hecho |
 | Documentar para IA | En curso (este árbol `docs/`) |
 
@@ -97,3 +97,17 @@ Flag: `WorkoutConfig.namedExercises`.
 ### 9. Rutinas A, B y C (2026-10-13)
 
 Las tres sesiones definidas pasaron a ser **lunes / rutina A**, **miércoles / rutina B** y **viernes / rutina C**. Cada ejercicio guarda su rango (reps o tiempo) y su descanso. Si el descanso es un rango, el temporizador usa el valor alto. La caminata o bici cierra la sesión como un bloque de 20–30 min.
+
+### 10. Varios grupos y mancuernas de 7 kg (2026-11-04)
+
+- En personalizada se pueden marcar **uno o más** grupos antes del setup.
+- El catálogo usa **peso corporal**, **banco plano**, **banco inclinado** y **dos mancuernas de 7 kg**, solos o combinados. Sin barra ni liga.
+- Las rutinas A, B y C se eliminaron. `PresetSession.all` queda vacío.
+
+### 11. Plan de lunes a jueves (2026-11-04)
+
+Cuatro sesiones definidas: tren superior, inferior moderado, superior ligero antes del frontenis, e inferior fuerte. Los rangos de reps se muestran tal cual. Pájaros del miércoles queda en 3 series, el tope de 2–3. El descanso de estas sesiones es el de la app: 60 s entre series y 90 s entre ejercicios.
+
+### 12. Plan de 4 días, opción 3 (2026-11-04)
+
+Las sesiones definidas pasan a Superior A, Inferior A, Superior B e Inferior B. Cada fila trae su descanso; si es un rango, el temporizador usa el valor alto. Las superseries alternan los dos ejercicios y descansan al cerrar la pareja.

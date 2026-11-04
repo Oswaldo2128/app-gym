@@ -30,6 +30,8 @@ class WorkoutSession extends ChangeNotifier {
   int remainingSeconds;
   int restDurationSeconds;
   bool isPaused;
+  int? _pendingExerciseIndex;
+  int? _pendingSet;
 
   Timer? _timer;
 
@@ -62,6 +64,12 @@ class WorkoutSession extends ChangeNotifier {
   void completeSet() {
     if (phase != WorkoutPhase.active) return;
 
+    final span = _supersetSpan(currentExerciseIndex);
+    if (span != null) {
+      _completeSupersetSet(span);
+      return;
+    }
+
     final isLastSet = currentSet >= setsForCurrent;
     final isLastExercise = currentExerciseIndex >= config.exerciseCount - 1;
 
@@ -81,6 +89,62 @@ class WorkoutSession extends ChangeNotifier {
       return;
     }
 
+    _finishWorkout();
+  }
+
+  void _completeSupersetSet((int, int) span) {
+    final end = span.$2;
+    final start = span.$1;
+    final sets = config.exercises[start].sets;
+
+    if (currentExerciseIndex < end) {
+      currentExerciseIndex += 1;
+      phase = WorkoutPhase.active;
+      remainingSeconds = 0;
+      restDurationSeconds = 0;
+      notifyListeners();
+      return;
+    }
+
+    if (currentSet < sets) {
+      _pendingExerciseIndex = start;
+      _pendingSet = currentSet + 1;
+      _startRestOrSkip(
+        WorkoutPhase.restBetweenSets,
+        config.restAfterSets(currentExerciseIndex),
+      );
+      return;
+    }
+
+    if (end < config.exerciseCount - 1) {
+      _pendingExerciseIndex = end + 1;
+      _pendingSet = 1;
+      _startRestOrSkip(
+        WorkoutPhase.restBetweenExercises,
+        config.restAfterExercise(currentExerciseIndex),
+      );
+      return;
+    }
+
+    _finishWorkout();
+  }
+
+  (int, int)? _supersetSpan(int index) {
+    final id = config.exercises[index].supersetId;
+    if (id == null) return null;
+    var start = index;
+    while (start > 0 && config.exercises[start - 1].supersetId == id) {
+      start--;
+    }
+    var end = index;
+    while (end + 1 < config.exerciseCount &&
+        config.exercises[end + 1].supersetId == id) {
+      end++;
+    }
+    return (start, end);
+  }
+
+  void _finishWorkout() {
     _stopTimer();
     phase = WorkoutPhase.completed;
     remainingSeconds = 0;
@@ -146,6 +210,20 @@ class WorkoutSession extends ChangeNotifier {
     isPaused = false;
     if (playSound) {
       unawaited(SoundService.instance.playRestDone());
+    }
+
+    final pendingExercise = _pendingExerciseIndex;
+    final pendingSet = _pendingSet;
+    _pendingExerciseIndex = null;
+    _pendingSet = null;
+    if (pendingExercise != null && pendingSet != null) {
+      currentExerciseIndex = pendingExercise;
+      currentSet = pendingSet;
+      phase = WorkoutPhase.active;
+      remainingSeconds = 0;
+      restDurationSeconds = 0;
+      notifyListeners();
+      return;
     }
 
     if (phase == WorkoutPhase.restBetweenSets) {

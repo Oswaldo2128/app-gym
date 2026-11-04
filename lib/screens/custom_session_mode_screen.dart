@@ -50,7 +50,8 @@ class CustomSessionModeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'Con grupo eliges el ejercicio de un catálogo. '
+                'Con grupo eliges uno o más. Los ejercicios usan peso corporal, '
+                'banco plano, banco inclinado o dos mancuernas de 7 kg. '
                 'Sin grupo solo defines ejercicios y series por número.',
                 style: GoogleFonts.barlow(
                   color: AppColors.muted,

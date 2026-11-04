@@ -45,9 +45,9 @@ AGENTS.md · MEMORY.md
 
 1. **Bienvenida**: Sesión personalizada | Sesiones definidas  
 2. **Personalizada** → ¿grupo muscular?  
-   - **Sí** → categoría → setup **con** dropdowns de ejercicio  
+   - **Sí** → uno o más grupos → setup **con** dropdowns de ejercicio (peso corporal, banco plano, banco inclinado o mancuernas de 7 kg)  
    - **No** → setup **sin** selects; en workout solo “Ejercicio N / Serie X”  
-3. **Presets** → 3 sesiones fijas → workout directo  
+3. **Presets** → lunes Superior A, martes Inferior A, miércoles Superior B, jueves Inferior B → workout directo  
 4. Durante workout: Aceptar → descanso entre series (default 60s) o entre ejercicios (90s)  
 5. Shell: menú lateral + icono Inicio; en workout confirmar antes de salir  
 

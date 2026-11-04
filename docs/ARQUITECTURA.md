@@ -20,7 +20,8 @@ No hay persistencia ni red. Todo el estado de un entrenamiento vive en memoria e
 
 - `id`, `name`, `category`, `motion`, `cue`, `equipment`
 - Categorías: pecho, espalda, pierna, hombro, brazo, core, cardio
-- Equipo: `bodyweight`, `dumbbells`, `benchDumbbells`, `benchBodyweight`, `dumbbellsBodyweight`, `barbell`, `band`, `cardio`
+- Equipo en uso: `bodyweight`, `dumbbells` (par de 7 kg), `benchDumbbells`, `benchBodyweight`, `inclineBenchDumbbells`, `inclineBenchBodyweight`, `dumbbellsBodyweight`, `cardio`
+- El enum aún tiene barra y liga, pero el catálogo actual no los usa
 
 ### `WorkoutExerciseSlot` (`workout_config.dart`)
 
@@ -32,7 +33,7 @@ No hay persistencia ni red. Todo el estado de un entrenamiento vive en memoria e
 
 | Campo | Uso |
 |-------|-----|
-| `category` | Grupo muscular (o placeholder si anónimo) |
+| `categories` | Uno o más grupos (placeholder de pecho si anónimo). `category` es el primero. `categoriesLabel` arma el texto. |
 | `exercises` | Lista de slots |
 | `repsPerSet` | Resumen / default global (setup aplica a slots) |
 | `restBetweenSetsSeconds` | Descanso intra-ejercicio si el slot no trae `restSeconds` |
@@ -53,7 +54,7 @@ Acciones: `completeSet`, `skipRest`, `restartRest`, `togglePause`, `abandon`.
 
 ### `PresetSession` (`preset_sessions.dart`)
 
-Lista estática `PresetSession.all`: lunes rutina A, miércoles rutina B y viernes rutina C. Cada ejercicio lleva su rango y su descanso.
+Lista estática `PresetSession.all`: lunes a jueves (Superior A, Inferior A, Superior B, Inferior B). Cada ejercicio lleva su rango y su descanso. `supersetId` alterna dos ejercicios antes de ese descanso.
 
 ## Navegación
 
@@ -83,9 +84,9 @@ El resto se apila con `Navigator.push` / `PageRouteBuilder` (category, setup, wo
 |---------|-----|
 | `welcome_screen.dart` | Dos CTAs principales |
 | `custom_session_mode_screen.dart` | ¿Grupo muscular? |
-| `category_screen.dart` | Grid de grupos |
+| `category_screen.dart` | Grid de grupos, selección múltiple |
 | `setup_screen.dart` | Config (named o anonymous) |
-| `preset_sessions_screen.dart` | Lista de 3 presets |
+| `preset_sessions_screen.dart` | Lista de presets, o aviso si no hay |
 | `workout_screen.dart` | Fase activa + timer |
 | `done_screen.dart` | Resumen |
 

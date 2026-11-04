@@ -11,14 +11,11 @@ import 'workout_screen.dart';
 class SetupScreen extends StatefulWidget {
   const SetupScreen({
     super.key,
-    this.category,
+    this.categories = const [],
     this.namedExercises = true,
-  }) : assert(
-          !namedExercises || category != null,
-          'category is required when namedExercises is true',
-        );
+  });
 
-  final MuscleCategory? category;
+  final List<MuscleCategory> categories;
   final bool namedExercises;
 
   @override
@@ -38,8 +35,8 @@ class _SetupScreenState extends State<SetupScreen> {
   void initState() {
     super.initState();
     if (_named) {
-      _catalog = ExerciseCatalog.byCategory(widget.category!);
-      final defaults = WorkoutConfig.defaultsFor(widget.category!);
+      _catalog = ExerciseCatalog.byCategories(widget.categories);
+      final defaults = WorkoutConfig.defaultsFor(widget.categories);
       _exercises = List<WorkoutExerciseSlot>.from(defaults.exercises);
       _repsPerSet = defaults.repsPerSet;
       _restBetweenSets = defaults.restBetweenSetsSeconds;
@@ -80,7 +77,9 @@ class _SetupScreenState extends State<SetupScreen> {
 
   void _start() {
     final config = WorkoutConfig(
-      category: widget.category ?? MuscleCategory.pecho,
+      categories: widget.categories.isEmpty
+          ? const [MuscleCategory.pecho]
+          : widget.categories,
       namedExercises: _named,
       sessionTitle: _named ? null : 'Sesión personalizada',
       exercises: [
@@ -111,8 +110,9 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final title = _named
-        ? widget.category!.label.toUpperCase()
+        ? widget.categories.map((c) => c.label.toUpperCase()).join(' · ')
         : 'SIN GRUPO';
+    final severalGroups = widget.categories.length > 1;
 
     return GymScaffold(
       title: title,
@@ -204,7 +204,9 @@ class _SetupScreenState extends State<SetupScreen> {
                                     DropdownMenuItem(
                                       value: exercise.id,
                                       child: Text(
-                                        '${exercise.name} · ${exercise.equipment.label}',
+                                        severalGroups
+                                            ? '${exercise.name} · ${exercise.category.label}'
+                                            : '${exercise.name} · ${exercise.equipment.label}',
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -219,7 +221,9 @@ class _SetupScreenState extends State<SetupScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                slot.exercise.equipment.label,
+                                severalGroups
+                                    ? '${slot.exercise.category.label} · ${slot.exercise.equipment.label}'
+                                    : slot.exercise.equipment.label,
                                 style: GoogleFonts.barlow(
                                   color: AppColors.muted,
                                   fontSize: 13,

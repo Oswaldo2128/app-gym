@@ -19,6 +19,7 @@ class SoundService {
     if (!enabled) return;
     try {
       final player = _player ??= AudioPlayer();
+      await player.setVolume(1);
       await player.stop();
       await player.play(AssetSource(asset));
     } catch (error, stack) {

@@ -145,6 +145,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                         target: widget.config
                             .exercises[session.currentExerciseIndex]
                             .workTarget,
+                        superset: widget.config
+                                .exercises[session.currentExerciseIndex]
+                                .supersetId !=
+                            null,
                       ),
               ),
               if (session.phase == WorkoutPhase.restBetweenExercises) ...[
@@ -219,6 +223,7 @@ class _ActivePhase extends StatelessWidget {
     required this.set,
     required this.setCount,
     required this.target,
+    this.superset = false,
   });
 
   final String? exerciseName;
@@ -227,6 +232,7 @@ class _ActivePhase extends StatelessWidget {
   final int set;
   final int setCount;
   final String target;
+  final bool superset;
 
   @override
   Widget build(BuildContext context) {
@@ -234,6 +240,19 @@ class _ActivePhase extends StatelessWidget {
 
     return Column(
       children: [
+        if (superset) ...[
+          Text(
+            'SUPERSERIE',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.oswald(
+              color: AppColors.lime,
+              fontSize: 14,
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         Text(
           title,
           textAlign: TextAlign.center,

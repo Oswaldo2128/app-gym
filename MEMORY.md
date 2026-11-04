@@ -2,7 +2,7 @@
 
 Actualizar este archivo cuando cambien decisiones de producto, arquitectura o pendientes importantes.
 
-Última actualización: 2026-10-19 (preview del siguiente ejercicio en descanso)
+Última actualización: 2026-11-04 (varios grupos y catálogo de 7 kg; presets vacíos)
 
 ## Onboarding rápido (agente)
 
@@ -17,37 +17,43 @@ Actualizar este archivo cuando cambien decisiones de producto, arquitectura o pe
 App Flutter de temporizador de entrenamiento. Tema deportivo azul, UI en español.  
 Repo: https://github.com/Oswaldo2128/app-gym · rama `main`.
 
-**Estado del producto:** usable end-to-end (personalizada con/sin grupo, 3 presets, workout con dos descansos, menú + inicio, sonidos). Sin persistencia ni backend.
+**Estado del producto:** usable end-to-end (personalizada con uno o más grupos, o sin grupo; 4 sesiones definidas de lunes a jueves; workout con dos descansos, menú + inicio, sonidos). Sin persistencia ni backend.
 
 ## Decisiones tomadas
 
 | Decisión | Detalle |
 |----------|---------|
-| Equipo permitido | Banco, mancuernas, peso corporal, barra, liga y cardio. `EquipmentType`. |
+| Equipo de la personalizada | Peso corporal, banco plano, banco inclinado y dos mancuernas de 7 kg, solos o combinados. Sin barra ni liga. |
 | Sin demos SVG | Quitadas; workout muestra nombres o “Ejercicio N”. |
-| Personalizada | Pregunta grupo muscular; sin grupo → sin dropdowns. |
-| Presets | Lunes A, miércoles B, viernes C. Descanso y rango por ejercicio. |
+| Personalizada | Pregunta grupo muscular; se pueden marcar uno o más. Sin grupo → sin dropdowns. |
+| Presets | Lunes Superior A, martes Inferior A, miércoles Superior B, jueves Inferior B. Cada ejercicio trae su descanso; si es un rango, el temporizador usa el valor alto. Las superseries alternan los dos ejercicios y descansan al cerrar la pareja. |
 | Descanso entre ejercicios | Muestra “Siguiente” con nombre, series y meta del próximo. |
 | Reps | Por ejercicio (`WorkoutExerciseSlot.reps`). |
 | Navegación | `GymScaffold`: drawer + Inicio siempre. |
-| Sonidos | `assets/sounds/` start, rest_done, complete. |
+| Sonidos | `assets/sounds/` start, rest_done, complete. Los wav van al tope de volumen y el reproductor en 1.0. |
 | Defaults setup | 3 ejercicios · 5 series · 12 reps · 60s / 90s · máx 30. |
 | Docs IA | `AGENTS.md`, `MEMORY.md`, `docs/*`, `.cursor/rules/appgym.mdc`. |
 
 ## Presets actuales
 
-1. **Lunes · Rutina A** — sentadilla, press pecho, remo, peso muerto rumano, flexiones inclinadas, laterales, plancha, cardio  
-2. **Miércoles · Rutina B** — búlgara, press militar, remo con liga, hip thrust, press inclinado, curl, dead bug, cardio  
-3. **Viernes · Rutina C** — peso muerto rumano, press pecho, remo a una mano, zancadas, face pull, tríceps, gemelos, plancha lateral, cardio  
+1. **Lunes · Superior A** — press inclinado 30°, remo a una mano, flexiones con pies en banco, press militar, laterales, superserie de tríceps y curl alternado.
+2. **Martes · Inferior A** — goblet, zancada inversa, step-up, puente en banco, talones a una pierna, sentadilla en pared, dead bug.
+3. **Miércoles · Superior B** — remo apoyado, press plano, pájaros, rotación externa y dos superseries de bíceps y tríceps.
+4. **Jueves · Inferior B** — búlgara, hip thrust a una pierna, B-stance, curl femoral con toalla, sumo, hollow hold, plancha lateral.
 
-El descanso de cada ejercicio es el de su fila. Si el rango es 90–120 s, el temporizador cuenta 120 s (se puede saltar). La caminata o bici es un bloque de 20–30 min, sin descanso.
+## Catálogo de la personalizada
+
+Peso corporal, banco plano, banco inclinado y dos mancuernas de 7 kg. En cada grupo, los primeros de la lista son los que salen por defecto:
+
+- **Un grupo** → 3 ejercicios de ese grupo.
+- **Varios grupos** → 1 ejercicio (el primero del catálogo) por grupo.
 
 ## Mapa mental de pantallas
 
 ```
 Welcome
 ├── CustomSessionMode
-│   ├── Sí → Category → Setup(named) → Workout → Done
+│   ├── Sí → Category (uno o más) → Setup(named) → Workout → Done
 │   └── No → Setup(anonymous) → Workout → Done
 └── PresetSessions → Workout → Done
 ```

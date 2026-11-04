@@ -9,6 +9,7 @@ class WorkoutExerciseSlot {
     this.dose,
     this.restSeconds,
     this.restLabel,
+    this.supersetId,
   });
 
   final String exerciseId;
@@ -27,24 +28,37 @@ class WorkoutExerciseSlot {
   /// Texto del descanso, por ejemplo `90–120 s` o `2 min`.
   final String? restLabel;
 
+  /// Si dos ejercicios seguidos comparten id, se alternan como superserie.
+  final String? supersetId;
+
   GymExercise get exercise => ExerciseCatalog.byId(exerciseId);
 
   String get label => displayName ?? exercise.name;
 
+  bool get _doseIsDescriptive {
+    final value = dose;
+    if (value == null) return false;
+    return value.contains('por ') ||
+        value.contains(' s') ||
+        value.contains('min') ||
+        !RegExp(r'\d').hasMatch(value);
+  }
+
   String get workTarget {
     final value = dose;
     if (value == null) return '$reps reps';
-    if (value.contains('por ') ||
-        value.contains(' s') ||
-        value.contains('min')) {
-      return value;
-    }
+    if (_doseIsDescriptive) return value;
     return '$value reps';
   }
 
   String get volumeText {
-    if (sets == 1 && dose != null && dose!.contains('min')) return dose!;
-    return '$sets x ${dose ?? reps}';
+    final value = dose;
+    if (sets == 1 &&
+        value != null &&
+        (value.contains('min') || !RegExp(r'\d').hasMatch(value))) {
+      return value;
+    }
+    return '$sets x ${value ?? reps}';
   }
 
   WorkoutExerciseSlot copyWith({
@@ -55,6 +69,7 @@ class WorkoutExerciseSlot {
     String? dose,
     int? restSeconds,
     String? restLabel,
+    String? supersetId,
   }) {
     return WorkoutExerciseSlot(
       exerciseId: exerciseId ?? this.exerciseId,
@@ -64,13 +79,14 @@ class WorkoutExerciseSlot {
       dose: dose ?? this.dose,
       restSeconds: restSeconds ?? this.restSeconds,
       restLabel: restLabel ?? this.restLabel,
+      supersetId: supersetId ?? this.supersetId,
     );
   }
 }
 
 class WorkoutConfig {
   const WorkoutConfig({
-    required this.category,
+    required this.categories,
     required this.exercises,
     required this.repsPerSet,
     required this.restBetweenSetsSeconds,
@@ -79,7 +95,16 @@ class WorkoutConfig {
     this.namedExercises = true,
   });
 
-  final MuscleCategory category;
+  final List<MuscleCategory> categories;
+
+  MuscleCategory get category => categories.first;
+
+  String get categoriesLabel {
+    final labels = categories.map((c) => c.label).toList();
+    if (labels.length <= 1) return labels.first;
+    if (labels.length == 2) return '${labels[0]} y ${labels[1]}';
+    return '${labels.sublist(0, labels.length - 1).join(', ')} y ${labels.last}';
+  }
   final List<WorkoutExerciseSlot> exercises;
   final int repsPerSet;
   final int restBetweenSetsSeconds;
@@ -106,14 +131,22 @@ class WorkoutConfig {
 
   bool get hasCustomDoses => exercises.any((slot) => slot.dose != null);
 
-  static WorkoutConfig defaultsFor(MuscleCategory category) {
-    final catalog = ExerciseCatalog.byCategory(category);
-    final picked = catalog.take(3).toList();
-    while (picked.length < 3) {
-      picked.add(catalog.first);
+  static WorkoutConfig defaultsFor(List<MuscleCategory> categories) {
+    final picked = <GymExercise>[];
+    if (categories.length <= 1) {
+      final catalog = ExerciseCatalog.byCategories(categories);
+      picked.addAll(catalog.take(3));
+      while (picked.length < 3 && catalog.isNotEmpty) {
+        picked.add(catalog.first);
+      }
+    } else {
+      for (final category in categories) {
+        final catalog = ExerciseCatalog.byCategory(category);
+        if (catalog.isNotEmpty) picked.add(catalog.first);
+      }
     }
     return WorkoutConfig(
-      category: category,
+      categories: categories,
       namedExercises: true,
       exercises: [
         for (final item in picked)
@@ -127,7 +160,7 @@ class WorkoutConfig {
 
   static WorkoutConfig defaultsAnonymous() {
     return WorkoutConfig(
-      category: MuscleCategory.pecho,
+      categories: const [MuscleCategory.pecho],
       namedExercises: false,
       sessionTitle: 'Sesión personalizada',
       exercises: const [

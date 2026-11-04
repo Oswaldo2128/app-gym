@@ -12,7 +12,7 @@ void main() {
 
   test('advances sets then exercises with distinct rest phases', () {
     final config = WorkoutConfig(
-      category: MuscleCategory.pecho,
+      categories: const [MuscleCategory.pecho],
       exercises: const [
         WorkoutExerciseSlot(exerciseId: 'press_mancuernas', sets: 2),
         WorkoutExerciseSlot(exerciseId: 'aperturas', sets: 1),
@@ -50,7 +50,7 @@ void main() {
     expect(session.exerciseNumber, 2);
     expect(session.currentSet, 1);
     expect(session.setsForCurrent, 1);
-    expect(config.exerciseAt(1).name, 'Aperturas con mancuernas');
+    expect(config.exerciseAt(1).name, 'Aperturas en banco con mancuernas');
     expect(config.repsAt(1), 12);
 
     session.completeSet();
@@ -61,7 +61,7 @@ void main() {
 
   test('preset-style rest follows each exercise', () {
     final config = WorkoutConfig(
-      category: MuscleCategory.core,
+      categories: const [MuscleCategory.core],
       exercises: const [
         WorkoutExerciseSlot(
           exerciseId: 'plancha',
@@ -99,7 +99,7 @@ void main() {
 
   test('zero rest skips the timer and advances the set', () {
     final config = WorkoutConfig(
-      category: MuscleCategory.cardio,
+      categories: const [MuscleCategory.cardio],
       exercises: const [
         WorkoutExerciseSlot(
           exerciseId: 'caminata_bici',
@@ -117,6 +117,67 @@ void main() {
     session.completeSet();
     expect(session.phase, WorkoutPhase.active);
     expect(session.currentSet, 2);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.completed);
+
+    session.dispose();
+  });
+
+  test('superset alternates exercises and rests after the pair', () {
+    final config = WorkoutConfig(
+      categories: const [MuscleCategory.brazo],
+      exercises: const [
+        WorkoutExerciseSlot(
+          exerciseId: 'extension_triceps',
+          sets: 2,
+          restSeconds: 0,
+          supersetId: 'brazos',
+        ),
+        WorkoutExerciseSlot(
+          exerciseId: 'curl_alternado',
+          sets: 2,
+          restSeconds: 60,
+          supersetId: 'brazos',
+        ),
+        WorkoutExerciseSlot(
+          exerciseId: 'plancha',
+          sets: 1,
+          restSeconds: 45,
+        ),
+      ],
+      repsPerSet: 12,
+      restBetweenSetsSeconds: 30,
+      restBetweenExercisesSeconds: 90,
+    );
+    final session = WorkoutSession(config);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.active);
+    expect(session.exerciseNumber, 2);
+    expect(session.currentSet, 1);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.restBetweenSets);
+    expect(session.remainingSeconds, 60);
+
+    session.skipRest();
+    expect(session.phase, WorkoutPhase.active);
+    expect(session.exerciseNumber, 1);
+    expect(session.currentSet, 2);
+
+    session.completeSet();
+    expect(session.exerciseNumber, 2);
+    expect(session.currentSet, 2);
+    expect(session.phase, WorkoutPhase.active);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.restBetweenExercises);
+    expect(session.remainingSeconds, 60);
+
+    session.skipRest();
+    expect(session.exerciseNumber, 3);
+    expect(session.currentSet, 1);
 
     session.completeSet();
     expect(session.phase, WorkoutPhase.completed);

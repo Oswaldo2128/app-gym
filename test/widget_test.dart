@@ -22,13 +22,22 @@ void main() {
 
     expect(find.text('¿QUÉ ENTRENAS?'), findsOneWidget);
     expect(find.text('PECHO'), findsOneWidget);
+    expect(find.text('CONTINUAR'), findsOneWidget);
 
     await tester.tap(find.text('PECHO'));
     await tester.pumpAndSettle();
+    expect(find.text('INICIAR ENTRENAMIENTO'), findsNothing);
 
+    await tester.tap(find.text('ESPALDA'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'CONTINUAR'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PECHO · ESPALDA'), findsOneWidget);
     expect(find.text('INICIAR ENTRENAMIENTO'), findsOneWidget);
     expect(find.text('Cantidad de ejercicios'), findsOneWidget);
     expect(find.text('Press de banca con mancuernas'), findsWidgets);
+    expect(find.text('Remo con mancuernas'), findsWidgets);
   });
 
   testWidgets('Anonymous custom session has no exercise selects',
@@ -58,27 +67,19 @@ void main() {
 
     expect(find.text('SESIONES DEFINIDAS'), findsWidgets);
     expect(find.text('LUNES'), findsOneWidget);
-    expect(find.text('Rutina A'), findsOneWidget);
+    expect(find.text('Superior A'), findsOneWidget);
     expect(
-      find.textContaining('Sentadilla goblet con mancuerna'),
+      find.textContaining('Press inclinado con mancuernas, banco a 30°'),
       findsOneWidget,
     );
 
     await tester.scrollUntilVisible(
-      find.text('MIÉRCOLES'),
-      400,
+      find.text('JUEVES'),
+      500,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Rutina B'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('VIERNES'),
-      400,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Rutina C'), findsOneWidget);
-    expect(find.textContaining('Face pull con liga'), findsOneWidget);
+    expect(find.text('Inferior B'), findsOneWidget);
+    expect(find.textContaining('Curl femoral con toalla'), findsOneWidget);
   });
 }

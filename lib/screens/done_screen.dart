@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../models/exercise_catalog.dart';
 import '../models/workout_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/gym_scaffold.dart';
@@ -29,7 +28,7 @@ class DoneScreen extends StatelessWidget {
     final subtitle = config.sessionTitle != null
         ? '${config.sessionTitle} completada'
         : config.namedExercises
-            ? '${config.category.label} completado'
+            ? '${config.categoriesLabel} completado'
             : 'Sesión completada';
 
     return GymScaffold(

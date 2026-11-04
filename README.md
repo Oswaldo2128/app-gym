@@ -6,27 +6,28 @@ Temporizador de entrenamiento en Flutter: series, repeticiones y descansos en un
 
 ## Qué hace
 
-- Eliges una **sesión personalizada** o una de las **3 sesiones definidas**.
+- Eliges una **sesión personalizada** o una de las **4 sesiones definidas** (lunes a jueves).
 - En cada serie tocas **Aceptar** cuando terminas; arranca el descanso.
 - Hay dos tipos de descanso: **entre series** y **entre ejercicios**.
 - Menú lateral e **Inicio** disponibles en cualquier pantalla.
 
-Equipamiento contemplado en el catálogo: **banco**, **mancuernas**, **peso corporal**, **barra**, **liga** y **cardio**.
+Equipamiento del catálogo: **peso corporal**, **banco plano**, **banco inclinado** y **dos mancuernas de 7 kg**, solos o combinados. El cardio no pide peso.
 
 ## Sesiones definidas
 
-| Día | Rutina | Cierre |
-|-----|--------|--------|
-| Lunes | A · fuerza de cuerpo completo | Caminata o bici 20–30 min |
-| Miércoles | B · fuerza de cuerpo completo | Caminata o bici 20–30 min |
-| Viernes | C · fuerza de cuerpo completo | Caminata o bici 20–30 min |
+| Día | Sesión |
+|-----|--------|
+| Lunes | Superior A · empuje y tracción |
+| Martes | Inferior A · cuádriceps y glúteos |
+| Miércoles | Superior B · tirón, hombros y brazos |
+| Jueves | Inferior B · cadena posterior |
 
-Cada ejercicio trae sus series, su rango de reps (o tiempo) y su descanso. Si el descanso es un rango, el temporizador usa el valor más alto.
+Cada ejercicio trae sus series, su rango y su descanso. Si el descanso es un rango, el temporizador usa el valor más alto. En una superserie se alternan los dos ejercicios y el descanso corre al terminar la pareja.
 
 ## Sesión personalizada
 
 1. ¿Quieres elegir **grupo muscular**?
-2. **Sí** → pecho, espalda, pierna, hombro, brazo, core o cardio → eliges ejercicios del catálogo y series.
+2. **Sí** → marcas uno o más (pecho, espalda, pierna, hombro, brazo, core o cardio) → eliges ejercicios del catálogo y series. Con un solo grupo salen 3 ejercicios; con varios, uno de cada grupo.
 3. **No** → solo defines cantidad de ejercicios, series, reps y descansos; en la sesión verás “Ejercicio 1”, “Serie X”, etc.
 
 Valores típicos al configurar: hasta **30** ejercicios, **30** series por ejercicio, reps y descansos ajustables.
