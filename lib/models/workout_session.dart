@@ -38,6 +38,19 @@ class WorkoutSession extends ChangeNotifier {
   /// Ejercicio que empieza al terminar este descanso, si ya está decidido.
   int? get upcomingExerciseIndex => _pendingExerciseIndex;
 
+  /// A dónde pasa la sesión cuando acaba el descanso.
+  int get destinationExerciseIndex {
+    if (_pendingExerciseIndex != null) return _pendingExerciseIndex!;
+    if (phase == WorkoutPhase.restBetweenSets) return currentExerciseIndex;
+    return currentExerciseIndex + 1;
+  }
+
+  int get destinationSet {
+    if (_pendingSet != null) return _pendingSet!;
+    if (phase == WorkoutPhase.restBetweenSets) return currentSet + 1;
+    return 1;
+  }
+
   Timer? _timer;
 
   int get exerciseNumber => currentExerciseIndex + 1;

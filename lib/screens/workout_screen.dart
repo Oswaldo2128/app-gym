@@ -87,25 +87,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   ),
                 )
               else if (session.isResting)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    BigStat(
-                      caption: 'Ejercicio',
-                      value:
-                          '${session.exerciseNumber}/${session.exerciseCount}',
-                    ),
-                    Container(
-                      width: 1,
-                      height: 48,
-                      color: AppColors.graphite,
-                    ),
-                    BigStat(
-                      caption: 'Serie',
-                      value: '${session.currentSet}/${session.setsForCurrent}',
-                    ),
-                  ],
-                ),
+                _RestHeading(config: widget.config, session: session),
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -137,10 +119,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                     : session.isResting
                     ? TimerRing(
                         key: ValueKey(
-                          '${session.phase}-${session.restDurationSeconds}',
+                          'rest-${session.destinationExerciseIndex}-${session.destinationSet}',
                         ),
                         progress: session.restProgress,
-                        label: session.phaseLabel,
+                        label: 'Descanso',
                         timeText: formatMmSs(session.remainingSeconds),
                       )
                     : _ActivePhase(
@@ -184,20 +166,6 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   total: session.exerciseCount,
                   slot: widget
                       .config.exercises[session.currentExerciseIndex + 1],
-                ),
-              ],
-              if (session.phase == WorkoutPhase.restBetweenExercises) ...[
-                const SizedBox(height: 20),
-                _NextExercisePreview(
-                  named: named,
-                  nextNumber:
-                      (session.upcomingExerciseIndex ??
-                              session.currentExerciseIndex + 1) +
-                          1,
-                  total: session.exerciseCount,
-                  slot: widget.config.exercises[
-                      session.upcomingExerciseIndex ??
-                          session.currentExerciseIndex + 1],
                 ),
               ],
                     ],
@@ -257,6 +225,68 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RestHeading extends StatelessWidget {
+  const _RestHeading({required this.config, required this.session});
+
+  final WorkoutConfig config;
+  final WorkoutSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final index = session.destinationExerciseIndex;
+    if (index < 0 || index >= config.exerciseCount) {
+      return const SizedBox.shrink();
+    }
+    final slot = config.exercises[index];
+    final returning =
+        slot.supersetId != null && index < session.currentExerciseIndex;
+    final kicker = returning
+        ? 'Superserie · siguiente ronda'
+        : session.phase == WorkoutPhase.restBetweenExercises
+        ? 'Siguiente ejercicio'
+        : 'Siguiente serie';
+    final title = config.namedExercises ? slot.label : 'Ejercicio ${index + 1}';
+
+    return Column(
+      children: [
+        Text(
+          kicker.toUpperCase(),
+          textAlign: TextAlign.center,
+          style: GoogleFonts.oswald(
+            color: AppColors.lime,
+            fontSize: 14,
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.oswald(
+            color: AppColors.white,
+            fontSize: 28,
+            fontWeight: FontWeight.w700,
+            height: 1.05,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          slot.isTimed
+              ? slot.blockLabel ?? 'Tiempo'
+              : 'Serie ${session.destinationSet} de ${slot.sets} · ${slot.workTarget}',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.barlow(
+            color: AppColors.muted,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
