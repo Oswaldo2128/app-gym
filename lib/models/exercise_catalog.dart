@@ -32,6 +32,7 @@ enum EquipmentType {
   dumbbellsBodyweight,
   barbell,
   band,
+  kettlebell,
   cardio,
 }
 
@@ -55,7 +56,9 @@ extension EquipmentTypeX on EquipmentType {
       case EquipmentType.barbell:
         return 'Barra';
       case EquipmentType.band:
-        return 'Liga';
+        return 'Banda';
+      case EquipmentType.kettlebell:
+        return 'Kettlebell';
       case EquipmentType.cardio:
         return 'Cardio';
     }
@@ -84,7 +87,7 @@ extension MuscleCategoryX on MuscleCategory {
 
   String get subtitle {
     if (this == MuscleCategory.cardio) return 'Sin peso extra';
-    return 'Peso corporal, banco o mancuernas de 7 kg';
+    return 'Peso corporal, banco, mancuernas, banda o kettlebell';
   }
 
   IconData get icon {
@@ -252,6 +255,22 @@ class ExerciseCatalog {
       cue: 'Levanta pecho y piernas a la vez',
       equipment: EquipmentType.bodyweight,
     ),
+    GymExercise(
+      id: 'remo_pecho_apoyado',
+      name: 'Remo con pecho apoyado',
+      category: MuscleCategory.espalda,
+      motion: MotionStyle.pull,
+      cue: 'Pecho pegado al banco, columna quieta, tira hacia la cadera',
+      equipment: EquipmentType.inclineBenchDumbbells,
+    ),
+    GymExercise(
+      id: 'jalon_banda',
+      name: 'Jalón con banda',
+      category: MuscleCategory.espalda,
+      motion: MotionStyle.pull,
+      cue: 'Ancla la banda arriba. Tira hacia el pecho con los codos hacia abajo',
+      equipment: EquipmentType.band,
+    ),
     // Pierna
     GymExercise(
       id: 'sentadilla_goblet',
@@ -389,6 +408,62 @@ class ExerciseCatalog {
       cue: 'Acostado, talones sobre la toalla y desliza hacia ti',
       equipment: EquipmentType.bodyweight,
     ),
+    GymExercise(
+      id: 'goblet_kb',
+      name: 'Sentadilla goblet con kettlebell',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Kettlebell al pecho, baja con la columna neutra y el abdomen activo',
+      equipment: EquipmentType.kettlebell,
+    ),
+    GymExercise(
+      id: 'goblet_banco',
+      name: 'Goblet a banco',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Baja hasta tocar el banco con control y sube sin rebote',
+      equipment: EquipmentType.kettlebell,
+    ),
+    GymExercise(
+      id: 'split_squat_asistido',
+      name: 'Split squat asistido',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Apóyate en una pared o banco. Baja la rodilla de atrás sin arquear la lumbar',
+      equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
+      id: 'extension_rodilla_banda',
+      name: 'Extensión de rodilla con banda',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.press,
+      cue: 'Banda anclada detrás. Extiende la rodilla sin bloquearla de golpe',
+      equipment: EquipmentType.band,
+    ),
+    GymExercise(
+      id: 'curl_femoral_banda',
+      name: 'Curl femoral con banda',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.curl,
+      cue: 'Boca abajo, banda en el tobillo. Lleva el talón al glúteo sin despegar la pelvis',
+      equipment: EquipmentType.band,
+    ),
+    GymExercise(
+      id: 'hip_thrust_barra',
+      name: 'Hip thrust con barra',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.hinge,
+      cue: 'Espalda en el banco, barra en la cadera. Empuja con glúteo y abdomen activo',
+      equipment: EquipmentType.barbell,
+    ),
+    GymExercise(
+      id: 'zancada_atras_asistida',
+      name: 'Zancada atrás asistida',
+      category: MuscleCategory.pierna,
+      motion: MotionStyle.squat,
+      cue: 'Manos apoyadas. Paso atrás corto, rodilla estable y torso erguido',
+      equipment: EquipmentType.bodyweight,
+    ),
     // Hombro
     GymExercise(
       id: 'press_hombro_mancuernas',
@@ -453,6 +528,14 @@ class ExerciseCatalog {
       motion: MotionStyle.press,
       cue: 'Cadera alta, baja la cabeza hacia el piso',
       equipment: EquipmentType.bodyweight,
+    ),
+    GymExercise(
+      id: 'face_pull_banda',
+      name: 'Face pull con banda',
+      category: MuscleCategory.hombro,
+      motion: MotionStyle.pull,
+      cue: 'Banda a la altura de la cara. Abre y lleva las manos hacia las sienes',
+      equipment: EquipmentType.band,
     ),
     // Brazo
     GymExercise(
@@ -527,6 +610,14 @@ class ExerciseCatalog {
       cue: 'Manos juntas bajo el pecho, codos cerca del cuerpo',
       equipment: EquipmentType.bodyweight,
     ),
+    GymExercise(
+      id: 'extension_triceps_banda',
+      name: 'Extensión de tríceps con banda',
+      category: MuscleCategory.brazo,
+      motion: MotionStyle.press,
+      cue: 'Banda anclada arriba o bajo el pie. Extiende el codo sin mover el hombro',
+      equipment: EquipmentType.band,
+    ),
     // Core
     GymExercise(
       id: 'plancha',
@@ -591,6 +682,14 @@ class ExerciseCatalog {
       motion: MotionStyle.crunch,
       cue: 'Gira el torso con una mancuerna de 7 kg',
       equipment: EquipmentType.dumbbells,
+    ),
+    GymExercise(
+      id: 'bird_dog',
+      name: 'Bird dog',
+      category: MuscleCategory.core,
+      motion: MotionStyle.raise,
+      cue: 'En cuadrupedia, extiende brazo y pierna opuestos. La lumbar no se hunde',
+      equipment: EquipmentType.bodyweight,
     ),
     // Cardio
     GymExercise(

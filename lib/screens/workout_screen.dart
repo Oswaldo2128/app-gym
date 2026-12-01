@@ -72,7 +72,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
             children: [
-              if (!session.isResting && named)
+              if (!session.isResting && !session.isHolding && named)
                 Text(
                   widget.config
                       .exercises[session.currentExerciseIndex]
@@ -106,7 +106,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                     ),
                   ],
                 ),
-              const Spacer(),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 320),
                 switchInCurve: Curves.easeOutCubic,
@@ -120,7 +123,18 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                     ),
                   );
                 },
-                child: session.isResting
+                child: session.isHolding
+                    ? _HoldPhase(
+                        key: ValueKey(
+                          'hold-${session.exerciseNumber}',
+                        ),
+                        slot: widget.config
+                            .exercises[session.currentExerciseIndex],
+                        progress: session.restProgress,
+                        timeText: formatMmSs(session.remainingSeconds),
+                        paused: session.isPaused,
+                      )
+                    : session.isResting
                     ? TimerRing(
                         key: ValueKey(
                           '${session.phase}-${session.restDurationSeconds}',
@@ -145,24 +159,53 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                         target: widget.config
                             .exercises[session.currentExerciseIndex]
                             .workTarget,
+                        load: widget.config
+                            .exercises[session.currentExerciseIndex]
+                            .load,
+                        cue: widget.config
+                            .exercises[session.currentExerciseIndex]
+                            .cue,
+                        blockLabel: widget.config
+                            .exercises[session.currentExerciseIndex]
+                            .blockLabel,
                         superset: widget.config
                                 .exercises[session.currentExerciseIndex]
                                 .supersetId !=
                             null,
                       ),
               ),
-              if (session.phase == WorkoutPhase.restBetweenExercises) ...[
-                const SizedBox(height: 20),
+              if (session.isHolding &&
+                  session.currentExerciseIndex + 1 <
+                      session.exerciseCount) ...[
+                const SizedBox(height: 16),
                 _NextExercisePreview(
                   named: named,
                   nextNumber: session.exerciseNumber + 1,
                   total: session.exerciseCount,
-                  slot: widget.config
-                      .exercises[session.currentExerciseIndex + 1],
+                  slot: widget
+                      .config.exercises[session.currentExerciseIndex + 1],
                 ),
               ],
-              const Spacer(),
-              if (session.isResting) ...[
+              if (session.phase == WorkoutPhase.restBetweenExercises) ...[
+                const SizedBox(height: 20),
+                _NextExercisePreview(
+                  named: named,
+                  nextNumber:
+                      (session.upcomingExerciseIndex ??
+                              session.currentExerciseIndex + 1) +
+                          1,
+                  total: session.exerciseCount,
+                  slot: widget.config.exercises[
+                      session.upcomingExerciseIndex ??
+                          session.currentExerciseIndex + 1],
+                ),
+              ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (session.isCounting) ...[
                 Row(
                   children: [
                     Expanded(
@@ -190,7 +233,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                 OutlinedButton.icon(
                   onPressed: session.restartRest,
                   icon: const Icon(Icons.restart_alt),
-                  label: const Text('Reiniciar temporizador'),
+                  label: Text(
+                    session.isHolding
+                        ? 'Reiniciar tiempo'
+                        : 'Reiniciar descanso',
+                  ),
                 ),
               ] else ...[
                 ElevatedButton(
@@ -223,6 +270,9 @@ class _ActivePhase extends StatelessWidget {
     required this.set,
     required this.setCount,
     required this.target,
+    this.load,
+    this.cue,
+    this.blockLabel,
     this.superset = false,
   });
 
@@ -232,6 +282,9 @@ class _ActivePhase extends StatelessWidget {
   final int set;
   final int setCount;
   final String target;
+  final String? load;
+  final String? cue;
+  final String? blockLabel;
   final bool superset;
 
   @override
@@ -240,6 +293,19 @@ class _ActivePhase extends StatelessWidget {
 
     return Column(
       children: [
+        if (blockLabel != null) ...[
+          Text(
+            blockLabel!.toUpperCase(),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.oswald(
+              color: AppColors.lime,
+              fontSize: 14,
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         if (superset) ...[
           Text(
             'SUPERSERIE',
@@ -299,6 +365,93 @@ class _ActivePhase extends StatelessWidget {
             height: 1,
           ),
         ),
+        if (load != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            load!,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.oswald(
+              color: AppColors.lime,
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+        if (cue != null && cue!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(
+            cue!,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.barlow(
+              color: AppColors.muted,
+              fontSize: 15,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _HoldPhase extends StatelessWidget {
+  const _HoldPhase({
+    super.key,
+    required this.slot,
+    required this.progress,
+    required this.timeText,
+    required this.paused,
+  });
+
+  final WorkoutExerciseSlot slot;
+  final double progress;
+  final String timeText;
+  final bool paused;
+
+  @override
+  Widget build(BuildContext context) {
+    final block = slot.blockLabel ?? 'Tiempo';
+    return Column(
+      children: [
+        Text(
+          block.toUpperCase(),
+          textAlign: TextAlign.center,
+          style: GoogleFonts.oswald(
+            color: AppColors.lime,
+            fontSize: 14,
+            letterSpacing: 1.4,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          slot.label,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.oswald(
+            color: AppColors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w700,
+            height: 1.05,
+          ),
+        ),
+        if (slot.cue != null && slot.cue!.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            slot.cue!,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.barlow(
+              color: AppColors.muted,
+              fontSize: 15,
+              height: 1.35,
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        TimerRing(
+          progress: progress,
+          label: paused ? 'En pausa' : block,
+          timeText: timeText,
+        ),
       ],
     );
   }
@@ -346,7 +499,9 @@ class _NextExercisePreview extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          named
+          slot.isTimed
+              ? '${slot.blockLabel ?? 'Tiempo'} · ${slot.workTarget}'
+              : named
               ? 'Ejercicio $nextNumber de $total · ${slot.sets} series · ${slot.workTarget}'
               : 'Ejercicio $nextNumber de $total · ${slot.sets} series',
           textAlign: TextAlign.center,

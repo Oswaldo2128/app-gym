@@ -26,7 +26,8 @@ No hay persistencia ni red. Todo el estado de un entrenamiento vive en memoria e
 ### `WorkoutExerciseSlot` (`workout_config.dart`)
 
 - `exerciseId`, `sets`, `reps` (reps por ejercicio)
-- Opcionales, usados por las sesiones definidas: `displayName`, `dose` (rango o tiempo), `restSeconds`, `restLabel`
+- Opcionales, usados por las sesiones definidas y la rutina de hoy: `displayName`, `dose` (rango o tiempo), `restSeconds`, `restLabel`, `holdSeconds`, `blockLabel`, `cue`
+- `holdSeconds` hace que esa parte se cuente sola. `isTimed` es verdadero cuando es mayor que 0. `restSeconds: 0` salta la pantalla de descanso.
 - En modo anónimo el `exerciseId` es placeholder (no se muestra)
 
 ### `WorkoutConfig`
@@ -45,12 +46,18 @@ No hay persistencia ni red. Todo el estado de un entrenamiento vive en memoria e
 
 Fases (`WorkoutPhase`):
 
-1. `active` — usuario hace la serie  
-2. `restBetweenSets` — timer; luego `currentSet++`  
-3. `restBetweenExercises` — timer; luego siguiente ejercicio, set = 1  
+1. `active` — usuario hace la serie, o corre un bloque con `holdSeconds`
+2. `restBetweenSets` — timer; luego `currentSet++`
+3. `restBetweenExercises` — timer; luego siguiente ejercicio, set = 1
 4. `completed` — navega a `DoneScreen`
 
+Si el slot activo tiene `holdSeconds`, la fase `active` también cuenta atrás (`isHolding`). Al llegar a cero se completa ese paso y suena el mismo aviso que al terminar un descanso. Pausar, saltar y reiniciar valen tanto en el descanso como en esos bloques.
+
 Acciones: `completeSet`, `skipRest`, `restartRest`, `togglePause`, `abandon`.
+
+### Rutina de hoy (`today_workouts.dart`)
+
+`todayKind` mira el día local: lunes y miércoles devuelven push; martes y jueves, lower; el resto, null. `todayWorkout` arma el `WorkoutConfig` de 50 minutos. El inicio solo muestra la tarjeta cuando hay rutina.
 
 ### `PresetSession` (`preset_sessions.dart`)
 
@@ -82,7 +89,7 @@ El resto se apila con `Navigator.push` / `PageRouteBuilder` (category, setup, wo
 
 | Archivo | Rol |
 |---------|-----|
-| `welcome_screen.dart` | Dos CTAs principales |
+| `welcome_screen.dart` | Rutina de hoy (lun–jue) y dos CTAs |
 | `custom_session_mode_screen.dart` | ¿Grupo muscular? |
 | `category_screen.dart` | Grid de grupos, selección múltiple |
 | `setup_screen.dart` | Config (named o anonymous) |

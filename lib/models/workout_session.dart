@@ -20,7 +20,9 @@ class WorkoutSession extends ChangeNotifier {
         phase = WorkoutPhase.active,
         remainingSeconds = 0,
         restDurationSeconds = 0,
-        isPaused = false;
+        isPaused = false {
+    _armHoldIfNeeded();
+  }
 
   final WorkoutConfig config;
 
@@ -33,6 +35,9 @@ class WorkoutSession extends ChangeNotifier {
   int? _pendingExerciseIndex;
   int? _pendingSet;
 
+  /// Ejercicio que empieza al terminar este descanso, si ya está decidido.
+  int? get upcomingExerciseIndex => _pendingExerciseIndex;
+
   Timer? _timer;
 
   int get exerciseNumber => currentExerciseIndex + 1;
@@ -41,6 +46,9 @@ class WorkoutSession extends ChangeNotifier {
   bool get isResting =>
       phase == WorkoutPhase.restBetweenSets ||
       phase == WorkoutPhase.restBetweenExercises;
+  bool get isHolding =>
+      phase == WorkoutPhase.active && restDurationSeconds > 0;
+  bool get isCounting => isResting || isHolding;
   bool get isCompleted => phase == WorkoutPhase.completed;
 
   double get restProgress {
@@ -95,20 +103,32 @@ class WorkoutSession extends ChangeNotifier {
   void _completeSupersetSet((int, int) span) {
     final end = span.$2;
     final start = span.$1;
-    final sets = config.exercises[start].sets;
+    final exercises = config.exercises;
 
     if (currentExerciseIndex < end) {
-      currentExerciseIndex += 1;
-      phase = WorkoutPhase.active;
-      remainingSeconds = 0;
-      restDurationSeconds = 0;
-      notifyListeners();
-      return;
+      var next = currentExerciseIndex + 1;
+      while (next <= end && currentSet > exercises[next].sets) {
+        next++;
+      }
+      if (next <= end) {
+        currentExerciseIndex = next;
+        _landOnActive();
+        return;
+      }
     }
 
-    if (currentSet < sets) {
-      _pendingExerciseIndex = start;
-      _pendingSet = currentSet + 1;
+    final maxSets = exercises
+        .sublist(start, end + 1)
+        .map((slot) => slot.sets)
+        .reduce((a, b) => a > b ? a : b);
+    if (currentSet < maxSets) {
+      final nextSet = currentSet + 1;
+      var nextIndex = start;
+      while (nextIndex <= end && exercises[nextIndex].sets < nextSet) {
+        nextIndex++;
+      }
+      _pendingExerciseIndex = nextIndex;
+      _pendingSet = nextSet;
       _startRestOrSkip(
         WorkoutPhase.restBetweenSets,
         config.restAfterSets(currentExerciseIndex),
@@ -154,17 +174,27 @@ class WorkoutSession extends ChangeNotifier {
   }
 
   void skipRest() {
+    if (isHolding) {
+      _stopTimer();
+      completeSet();
+      return;
+    }
     if (!isResting) return;
     _advanceAfterRest(playSound: false);
   }
 
   void restartRest() {
-    if (!isResting) return;
-    _startRest(phase, restDurationSeconds);
+    if (!isCounting) return;
+    final seconds = restDurationSeconds;
+    if (isResting) {
+      _startRest(phase, seconds);
+      return;
+    }
+    _startCountdown(seconds);
   }
 
   void togglePause() {
-    if (!isResting) return;
+    if (!isCounting) return;
     isPaused = !isPaused;
     notifyListeners();
   }
@@ -185,8 +215,12 @@ class WorkoutSession extends ChangeNotifier {
   }
 
   void _startRest(WorkoutPhase restPhase, int seconds) {
-    _stopTimer();
     phase = restPhase;
+    _startCountdown(seconds);
+  }
+
+  void _startCountdown(int seconds) {
+    _stopTimer();
     restDurationSeconds = seconds;
     remainingSeconds = seconds;
     isPaused = false;
@@ -196,6 +230,14 @@ class WorkoutSession extends ChangeNotifier {
       if (isPaused) return;
       if (remainingSeconds <= 1) {
         HapticFeedback.mediumImpact();
+        if (phase == WorkoutPhase.active) {
+          _stopTimer();
+          completeSet();
+          if (!isCompleted) {
+            unawaited(SoundService.instance.playRestDone());
+          }
+          return;
+        }
         unawaited(SoundService.instance.playRestDone());
         _advanceAfterRest(playSound: false);
         return;
@@ -203,6 +245,27 @@ class WorkoutSession extends ChangeNotifier {
       remainingSeconds -= 1;
       notifyListeners();
     });
+  }
+
+  void _armHoldIfNeeded() {
+    if (phase != WorkoutPhase.active) return;
+    final hold = config.exercises[currentExerciseIndex].holdSeconds ?? 0;
+    if (hold <= 0) {
+      remainingSeconds = 0;
+      restDurationSeconds = 0;
+      _stopTimer();
+      return;
+    }
+    _startCountdown(hold);
+  }
+
+  void _landOnActive() {
+    phase = WorkoutPhase.active;
+    isPaused = false;
+    _pendingExerciseIndex = null;
+    _pendingSet = null;
+    _armHoldIfNeeded();
+    if (!isHolding) notifyListeners();
   }
 
   void _advanceAfterRest({required bool playSound}) {
@@ -219,29 +282,20 @@ class WorkoutSession extends ChangeNotifier {
     if (pendingExercise != null && pendingSet != null) {
       currentExerciseIndex = pendingExercise;
       currentSet = pendingSet;
-      phase = WorkoutPhase.active;
-      remainingSeconds = 0;
-      restDurationSeconds = 0;
-      notifyListeners();
+      _landOnActive();
       return;
     }
 
     if (phase == WorkoutPhase.restBetweenSets) {
       currentSet += 1;
-      phase = WorkoutPhase.active;
-      remainingSeconds = 0;
-      restDurationSeconds = 0;
-      notifyListeners();
+      _landOnActive();
       return;
     }
 
     if (phase == WorkoutPhase.restBetweenExercises) {
       currentExerciseIndex += 1;
       currentSet = 1;
-      phase = WorkoutPhase.active;
-      remainingSeconds = 0;
-      restDurationSeconds = 0;
-      notifyListeners();
+      _landOnActive();
     }
   }
 

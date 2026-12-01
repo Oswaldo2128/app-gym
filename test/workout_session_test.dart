@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app_gym/models/exercise_catalog.dart';
 import 'package:app_gym/models/workout_config.dart';
+import 'package:app_gym/models/today_workouts.dart';
 import 'package:app_gym/models/workout_session.dart';
 import 'package:app_gym/services/sound_service.dart';
 
@@ -183,5 +184,120 @@ void main() {
     expect(session.phase, WorkoutPhase.completed);
 
     session.dispose();
+  });
+
+  test('uneven superset finishes the longer exercise alone', () {
+    final config = WorkoutConfig(
+      categories: const [MuscleCategory.pierna, MuscleCategory.core],
+      exercises: const [
+        WorkoutExerciseSlot(
+          exerciseId: 'goblet_kb',
+          sets: 3,
+          restSeconds: 90,
+          supersetId: 'par',
+        ),
+        WorkoutExerciseSlot(
+          exerciseId: 'dead_bug',
+          sets: 2,
+          dose: '10/lado',
+          restSeconds: 90,
+          supersetId: 'par',
+        ),
+      ],
+      repsPerSet: 10,
+      restBetweenSetsSeconds: 60,
+      restBetweenExercisesSeconds: 90,
+    );
+    final session = WorkoutSession(config);
+
+    expect(config.exercises[1].workTarget, '10/lado');
+
+    session.completeSet();
+    expect(session.exerciseNumber, 2);
+    expect(session.currentSet, 1);
+    expect(session.phase, WorkoutPhase.active);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.restBetweenSets);
+    session.skipRest();
+    expect(session.exerciseNumber, 1);
+    expect(session.currentSet, 2);
+
+    session.completeSet();
+    expect(session.exerciseNumber, 2);
+    expect(session.currentSet, 2);
+    session.completeSet();
+    session.skipRest();
+    expect(session.exerciseNumber, 1);
+    expect(session.currentSet, 3);
+    expect(session.phase, WorkoutPhase.active);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.completed);
+
+    session.dispose();
+  });
+
+  test('timed blocks advance on their own and keep the same sounds path', () {
+    final config = WorkoutConfig(
+      categories: const [MuscleCategory.pecho],
+      exercises: const [
+        WorkoutExerciseSlot(
+          exerciseId: 'movilidad',
+          displayName: 'Círculos de brazos',
+          sets: 1,
+          holdSeconds: 60,
+          restSeconds: 0,
+          blockLabel: 'Calentamiento',
+        ),
+        WorkoutExerciseSlot(
+          exerciseId: 'press_mancuernas',
+          sets: 1,
+          restSeconds: 30,
+        ),
+      ],
+      repsPerSet: 12,
+      restBetweenSetsSeconds: 60,
+      restBetweenExercisesSeconds: 90,
+    );
+    final session = WorkoutSession(config);
+
+    expect(session.isHolding, isTrue);
+    expect(session.remainingSeconds, 60);
+    expect(session.isCounting, isTrue);
+
+    session.togglePause();
+    expect(session.isPaused, isTrue);
+    session.restartRest();
+    expect(session.remainingSeconds, 60);
+    expect(session.isPaused, isFalse);
+
+    session.skipRest();
+    expect(session.phase, WorkoutPhase.active);
+    expect(session.exerciseNumber, 2);
+    expect(session.isHolding, isFalse);
+
+    session.completeSet();
+    expect(session.phase, WorkoutPhase.completed);
+
+    session.dispose();
+  });
+
+  test('today routine follows the weekday', () {
+    expect(todayKind(DateTime(2026, 11, 30)), TodayKind.push);
+    expect(todayKind(DateTime(2026, 12, 1)), TodayKind.lower);
+    expect(todayKind(DateTime(2026, 12, 2)), TodayKind.push);
+    expect(todayKind(DateTime(2026, 12, 3)), TodayKind.lower);
+    expect(todayKind(DateTime(2026, 12, 4)), isNull);
+
+    final push = todayWorkout(TodayKind.push);
+    expect(push.sessionTitle, 'Push + brazos');
+    expect(push.exercises.first.isTimed, isTrue);
+    expect(push.exercises.first.holdSeconds, 60);
+    expect(push.exercises.first.restSeconds, 0);
+
+    final lower = todayWorkout(TodayKind.lower);
+    expect(lower.sessionTitle, 'Pierna + espalda + abdomen');
+    expect(lower.exercises.first.label, 'Movilidad de cadera');
   });
 }

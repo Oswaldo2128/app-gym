@@ -2,7 +2,7 @@
 
 Actualizar este archivo cuando cambien decisiones de producto, arquitectura o pendientes importantes.
 
-Última actualización: 2026-11-04 (varios grupos y catálogo de 7 kg; presets vacíos)
+Última actualización: 2026-11-30 (rutina de hoy con temporizador)
 
 ## Onboarding rápido (agente)
 
@@ -17,7 +17,7 @@ Actualizar este archivo cuando cambien decisiones de producto, arquitectura o pe
 App Flutter de temporizador de entrenamiento. Tema deportivo azul, UI en español.  
 Repo: https://github.com/Oswaldo2128/app-gym · rama `main`.
 
-**Estado del producto:** usable end-to-end (personalizada con uno o más grupos, o sin grupo; 4 sesiones definidas de lunes a jueves; workout con dos descansos, menú + inicio, sonidos). Sin persistencia ni backend.
+**Estado del producto:** usable end-to-end (rutina de hoy lun–jue, personalizada con uno o más grupos o sin grupo, 4 sesiones definidas de lunes a jueves, workout con dos descansos, menú + inicio, sonidos). Sin persistencia ni backend. La web hermana es https://github.com/Oswaldo2128/gym-page.
 
 ## Decisiones tomadas
 
@@ -26,7 +26,8 @@ Repo: https://github.com/Oswaldo2128/app-gym · rama `main`.
 | Equipo de la personalizada | Peso corporal, banco plano, banco inclinado y dos mancuernas de 7 kg, solos o combinados. Sin barra ni liga. |
 | Sin demos SVG | Quitadas; workout muestra nombres o “Ejercicio N”. |
 | Personalizada | Pregunta grupo muscular; se pueden marcar uno o más. Sin grupo → sin dropdowns. |
-| Presets | Lunes Superior A, martes Inferior A, miércoles Superior B, jueves Inferior B. Cada ejercicio trae su descanso; si es un rango, el temporizador usa el valor alto. Las superseries alternan los dos ejercicios y descansan al cerrar la pareja. |
+| Presets | Plan 5. Lunes Upper A, martes Lower A, miércoles Upper B, jueves Lower B. Casa, ~60 min, lumbar sensible. Las superseries alternan la pareja y descansan al cerrarla. Si un lado tiene menos series, el otro termina solo. |
+| Rutina de hoy | Lunes y miércoles: Push + brazos. Martes y jueves: Pierna + espalda + abdomen. ~50 min. El calentamiento y el enfriamiento usan `holdSeconds` y cuentan solos; la fuerza sigue con Aceptar. Mismos sonidos. Código en `today_workouts.dart`. |
 | Descanso entre ejercicios | Muestra “Siguiente” con nombre, series y meta del próximo. |
 | Reps | Por ejercicio (`WorkoutExerciseSlot.reps`). |
 | Navegación | `GymScaffold`: drawer + Inicio siempre. |
@@ -36,10 +37,10 @@ Repo: https://github.com/Oswaldo2128/app-gym · rama `main`.
 
 ## Presets actuales
 
-1. **Lunes · Superior A** — press inclinado 30°, remo a una mano, flexiones con pies en banco, press militar, laterales, superserie de tríceps y curl alternado.
-2. **Martes · Inferior A** — goblet, zancada inversa, step-up, puente en banco, talones a una pierna, sentadilla en pared, dead bug.
-3. **Miércoles · Superior B** — remo apoyado, press plano, pájaros, rotación externa y dos superseries de bíceps y tríceps.
-4. **Jueves · Inferior B** — búlgara, hip thrust a una pierna, B-stance, curl femoral con toalla, sumo, hollow hold, plancha lateral.
+1. **Lunes · Upper A** — press de pecho + remo apoyado, press militar + jalón con banda, curl + extensión de tríceps con banda.
+2. **Martes · Lower A** — goblet + dead bug, split squat + extensión de rodilla con banda, hip thrust con barra + pantorrillas.
+3. **Miércoles · Upper B** — press inclinado + remo unilateral, flexiones inclinadas + laterales, face pull + curl martillo, y tríceps con banda solo.
+4. **Jueves · Lower B** — hip thrust + bird dog, goblet a banco + curl femoral con banda, zancada atrás + pantorrillas.
 
 ## Catálogo de la personalizada
 
@@ -52,6 +53,7 @@ Peso corporal, banco plano, banco inclinado y dos mancuernas de 7 kg. En cada gr
 
 ```
 Welcome
+├── Hoy (lun/mié push, mar/jue pierna) → Workout → Done
 ├── CustomSessionMode
 │   ├── Sí → Category (uno o más) → Setup(named) → Workout → Done
 │   └── No → Setup(anonymous) → Workout → Done

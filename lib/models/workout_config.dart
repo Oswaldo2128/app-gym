@@ -10,6 +10,10 @@ class WorkoutExerciseSlot {
     this.restSeconds,
     this.restLabel,
     this.supersetId,
+    this.load,
+    this.holdSeconds,
+    this.blockLabel,
+    this.cue,
   });
 
   final String exerciseId;
@@ -31,6 +35,20 @@ class WorkoutExerciseSlot {
   /// Si dos ejercicios seguidos comparten id, se alternan como superserie.
   final String? supersetId;
 
+  /// Carga visible, por ejemplo `8–10 kg`.
+  final String? load;
+
+  /// Si está puesto, esta parte se cuenta sola en lugar de pulsar Aceptar.
+  final int? holdSeconds;
+
+  /// Bloque visible, por ejemplo Calentamiento o Pecho.
+  final String? blockLabel;
+
+  /// Indicación corta de cómo hacer el movimiento.
+  final String? cue;
+
+  bool get isTimed => (holdSeconds ?? 0) > 0;
+
   GymExercise get exercise => ExerciseCatalog.byId(exerciseId);
 
   String get label => displayName ?? exercise.name;
@@ -39,6 +57,7 @@ class WorkoutExerciseSlot {
     final value = dose;
     if (value == null) return false;
     return value.contains('por ') ||
+        value.contains('/') ||
         value.contains(' s') ||
         value.contains('min') ||
         !RegExp(r'\d').hasMatch(value);
@@ -53,12 +72,14 @@ class WorkoutExerciseSlot {
 
   String get volumeText {
     final value = dose;
-    if (sets == 1 &&
-        value != null &&
-        (value.contains('min') || !RegExp(r'\d').hasMatch(value))) {
-      return value;
-    }
-    return '$sets x ${value ?? reps}';
+    final base = sets == 1 &&
+            value != null &&
+            (value.contains('min') || !RegExp(r'\d').hasMatch(value))
+        ? value
+        : '$sets x ${value ?? reps}';
+    final weight = load;
+    if (weight == null || weight.isEmpty) return base;
+    return '$base · $weight';
   }
 
   WorkoutExerciseSlot copyWith({
@@ -70,6 +91,10 @@ class WorkoutExerciseSlot {
     int? restSeconds,
     String? restLabel,
     String? supersetId,
+    String? load,
+    int? holdSeconds,
+    String? blockLabel,
+    String? cue,
   }) {
     return WorkoutExerciseSlot(
       exerciseId: exerciseId ?? this.exerciseId,
@@ -80,6 +105,10 @@ class WorkoutExerciseSlot {
       restSeconds: restSeconds ?? this.restSeconds,
       restLabel: restLabel ?? this.restLabel,
       supersetId: supersetId ?? this.supersetId,
+      load: load ?? this.load,
+      holdSeconds: holdSeconds ?? this.holdSeconds,
+      blockLabel: blockLabel ?? this.blockLabel,
+      cue: cue ?? this.cue,
     );
   }
 }

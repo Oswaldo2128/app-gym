@@ -100,7 +100,10 @@ class _PresetCard extends StatelessWidget {
         next++;
       }
       final sameDose = members.every(
-        (item) => item.dose == members.first.dose && item.sets == members.first.sets,
+        (item) =>
+            item.dose == members.first.dose &&
+            item.sets == members.first.sets &&
+            item.load == members.first.load,
       );
       final volume = sameDose
           ? '${members.first.sets} x ${members.first.dose} cada uno'

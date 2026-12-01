@@ -6,21 +6,35 @@ Temporizador de entrenamiento en Flutter: series, repeticiones y descansos en un
 
 ## Qué hace
 
-- Eliges una **sesión personalizada** o una de las **4 sesiones definidas** (lunes a jueves).
+- Eliges la **rutina de hoy**, una **sesión personalizada** o una de las **4 sesiones definidas** (lunes a jueves).
 - En cada serie tocas **Aceptar** cuando terminas; arranca el descanso.
+- El calentamiento y el enfriamiento de la rutina de hoy se cuentan solos, con el mismo sonido que el descanso.
 - Hay dos tipos de descanso: **entre series** y **entre ejercicios**.
 - Menú lateral e **Inicio** disponibles en cualquier pantalla.
 
-Equipamiento del catálogo: **peso corporal**, **banco plano**, **banco inclinado** y **dos mancuernas de 7 kg**, solos o combinados. El cardio no pide peso.
+Equipamiento del catálogo: **peso corporal**, **banco plano**, **banco inclinado**, **mancuernas**, **banda**, **kettlebell** y **barra**. El cardio no pide peso.
+
+## Rutina de hoy
+
+Aparece en el inicio, arriba de las otras dos opciones, solo estos días:
+
+| Día | Rutina |
+|-----|--------|
+| Lunes y miércoles | Push + brazos |
+| Martes y jueves | Pierna + espalda + abdomen |
+
+Son unos 50 minutos. **Empezar** entra directo al entrenamiento. Cada paso del calentamiento y del enfriamiento tiene su cuenta atrás (puedes pausar, saltar o reiniciar). En la fuerza sigues con **Aceptar** y el descanso del ejercicio. Los sonidos son los mismos que en el resto de sesiones: inicio, fin de tiempo y sesión completada.
+
+La página web hermana está en [github.com/Oswaldo2128/gym-page](https://github.com/Oswaldo2128/gym-page).
 
 ## Sesiones definidas
 
 | Día | Sesión |
 |-----|--------|
-| Lunes | Superior A · empuje y tracción |
-| Martes | Inferior A · cuádriceps y glúteos |
-| Miércoles | Superior B · tirón, hombros y brazos |
-| Jueves | Inferior B · cadena posterior |
+| Lunes | Upper A · fuerza de torso |
+| Martes | Lower A · cuádriceps y glúteos |
+| Miércoles | Upper B · hipertrofia |
+| Jueves | Lower B · femorales y glúteos |
 
 Cada ejercicio trae sus series, su rango y su descanso. Si el descanso es un rango, el temporizador usa el valor más alto. En una superserie se alternan los dos ejercicios y el descanso corre al terminar la pareja.
 
@@ -60,7 +74,7 @@ flutter test
 ```
 lib/
   main.dart              # app + rutas
-  models/                # catálogo, config, sesión, presets
+  models/                # catálogo, config, sesión, presets, rutina de hoy
   screens/               # welcome, setup, workout, done, etc.
   widgets/               # GymScaffold, steppers, timer
   services/              # sonidos

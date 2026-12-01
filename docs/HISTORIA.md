@@ -111,3 +111,7 @@ Cuatro sesiones definidas: tren superior, inferior moderado, superior ligero ant
 ### 12. Plan de 4 días, opción 3 (2026-11-04)
 
 Las sesiones definidas pasan a Superior A, Inferior A, Superior B e Inferior B. Cada fila trae su descanso; si es un rango, el temporizador usa el valor alto. Las superseries alternan los dos ejercicios y descansan al cerrar la pareja.
+
+### 13. Rutina de hoy (2026-11-30)
+
+En el inicio, arriba de personalizada y definidas, aparece la rutina del día: push y brazos (lunes y miércoles) o pierna, espalda y abdomen (martes y jueves). El calentamiento y el enfriamiento son bloques con temporizador y el mismo sonido que las demás sesiones. La fuerza sigue con Aceptar. La misma rutina vive en la web GymPage.

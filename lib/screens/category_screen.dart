@@ -72,7 +72,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Peso corporal, banco plano, banco inclinado o mancuernas de 7 kg. '
+                'Peso corporal, banco, mancuernas, banda, kettlebell o barra. '
                 'Luego configuras cada ejercicio.',
                 style: GoogleFonts.barlow(
                   color: AppColors.muted,

@@ -12,6 +12,10 @@ void main() {
     expect(find.text('SESIÓN PERSONALIZADA'), findsOneWidget);
     expect(find.text('SESIONES DEFINIDAS'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text('SESIÓN PERSONALIZADA'),
+      200,
+    );
     await tester.tap(find.widgetWithText(ElevatedButton, 'SESIÓN PERSONALIZADA'));
     await tester.pumpAndSettle();
 
@@ -45,6 +49,10 @@ void main() {
     await tester.pumpWidget(const AppGym());
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('SESIÓN PERSONALIZADA'),
+      200,
+    );
     await tester.tap(find.widgetWithText(ElevatedButton, 'SESIÓN PERSONALIZADA'));
     await tester.pumpAndSettle();
 
@@ -62,14 +70,18 @@ void main() {
     await tester.pumpWidget(const AppGym());
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('SESIONES DEFINIDAS'),
+      200,
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'SESIONES DEFINIDAS'));
     await tester.pumpAndSettle();
 
     expect(find.text('SESIONES DEFINIDAS'), findsWidgets);
     expect(find.text('LUNES'), findsOneWidget);
-    expect(find.text('Superior A'), findsOneWidget);
+    expect(find.text('Upper A'), findsOneWidget);
     expect(
-      find.textContaining('Press inclinado con mancuernas, banco a 30°'),
+      find.textContaining('Press de pecho con mancuernas'),
       findsOneWidget,
     );
 
@@ -79,7 +91,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Inferior B'), findsOneWidget);
-    expect(find.textContaining('Curl femoral con toalla'), findsOneWidget);
+    expect(find.text('Lower B'), findsOneWidget);
+    expect(find.textContaining('Curl femoral con banda'), findsOneWidget);
   });
 }
